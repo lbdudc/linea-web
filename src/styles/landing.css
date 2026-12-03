@@ -664,3 +664,10 @@ g[fill='url(#g-core)'] ~ .nd-ico,.dg .nd-ico{color:var(--on-c)}
 .sec--grid{background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--ln-primary) 28%,transparent) 1px,transparent 0) 0 0/18px 18px}
 .sec--grid .clid{border-top:3px solid var(--ln-button)}
 .foot nav{flex-wrap:wrap}
+
+/* ---------- a short, centred hero, so the configurator shows on the first screen ---------- */
+.hero--compact{padding:56px 0 40px;text-align:center}
+.hero--compact h1,.hero--compact .hero__lead{margin-inline:auto}
+.hero.hero--compact h1{max-width:24ch;text-wrap:balance}
+.hero--compact .hero__cta,.hero--compact .hero__req{justify-content:center}
+.sec--first{min-height:0;padding:40px 0 64px}
