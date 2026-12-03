@@ -1,0 +1,55 @@
+---
+title: The LINEA ecosystem
+description: Every piece of LINEA on one page - what it is, when you need it and where to get it.
+sidebar:
+  order: 0
+---
+
+LINEA keeps **one product line** (all the code your software can have) and generates **one application per customer** from it. Only the web app is needed; everything else is optional.
+
+```mermaid
+flowchart LR
+  MM[Metamodels<br/>the languages] --> MOD[Modules<br/>reusable parts]
+  MOD --> APP[LINEA<br/>web app]
+  CLI[Command line] <--> APP
+  PL[Plugins] -.-> APP
+  APP <--> GIT[(Git host<br/>local, GitHub, GitLab)]
+```
+
+## The words
+
+| Word | Meaning |
+|---|---|
+| **Feature** | Something a product may have or not: *maps*, *payments*. |
+| **Product line (SPL)** | The repository with everything products are made from. |
+| **Product** | One customer's application: a selection of features, in its own repository. |
+| **Module** | A reusable package (code + features) a line is composed of. |
+| **Metamodel** | The grammar of a kind of model (data, GIS, forms, menus...). |
+| **Generate** | Build a product's code from the line and propose it as a merge request. |
+
+## The pieces
+
+| Piece | What it does | Do you need it? | Get it |
+|---|---|---|---|
+| **Web app** | Lines, feature models, products, generation | Yes | [Quickstart](/get-started/quickstart/) |
+| **Git host** | Stores lines and products | Yes: the built-in one, [GitHub](/get-started/github/) or [GitLab](/get-started/gitlab/) | included |
+| **Command line** `linea` | The same work from a terminal, also offline | Optional | [CLI in five minutes](/get-started/cli/) |
+| **Plugins** | Model analysis, AI agents, code editors, MCP | Optional | [Turn on plugins](/get-started/plugins/) |
+| **Metamodels** | The languages modules use | Shipped in the server image | [linea-metamodels](https://github.com/lbdudc/linea-metamodels) |
+| **Examples** | A calculator line, ready to generate | To learn | [Examples](/get-started/examples/) |
+| **Libraries** | `linea-core`, `linea-git`, `linea-ci`, `linea-plugin-sdk` | To build your own tools | [npm packages](/install/npm/) |
+
+## Repositories
+
+| Repository | Holds |
+|---|---|
+| [`lbdudc/linea`](https://github.com/lbdudc/linea) | Web app (server and client), command line and libraries, Docker files |
+| [`lbdudc/linea-plugins`](https://github.com/lbdudc/linea-plugins) | The official plugins and their catalog |
+| [`lbdudc/linea-metamodels`](https://github.com/lbdudc/linea-metamodels) | The metamodels |
+| [`lbdudc/linea-examples`](https://github.com/lbdudc/linea-examples) | Example modules and lines |
+| [`lbdudc/linea-web`](https://github.com/lbdudc/linea-web) | This site |
+
+## Where to go next
+
+- New here: [Quickstart](/get-started/quickstart/), then the [examples](/get-started/examples/).
+- Curious about the model: [line types](/concepts/line-types/), [feature models](/concepts/feature-models/), [modules](/concepts/modules/).

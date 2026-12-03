@@ -11,6 +11,10 @@ LINEA uses **GitLab OAuth** for sign-in and acts with each person's own token, s
 
 <Badge text="Needs about 10 minutes" variant="note" />
 
+:::tip
+On your own machine with Docker? The short path is [Use GitLab](/get-started/gitlab/).
+:::
+
 ## Before you start
 
 You need:
@@ -53,9 +57,9 @@ The secret is shown only at creation. If you lose it, open the application and *
 
 <Steps>
 
-1. Put the secrets in the **server environment file**, `apps/server/.env`. Never commit it.
+1. Put the secrets in the **server environment file**, `apps/server/.env.local` with Docker, or `apps/server/.env` from source. Never commit it.
 
-   ```ini title="server/.env"
+   ```ini title="apps/server/.env.local"
    JWT_SIGN_KEY=<output of: openssl rand -hex 32>
 
    GITLAB_HOSTNAME=https://gitlab.example.com

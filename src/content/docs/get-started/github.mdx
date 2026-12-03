@@ -1,0 +1,70 @@
+---
+title: Use GitHub
+description: Run LINEA on your machine with your lines and products in GitHub.
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Start from a working [Quickstart](/get-started/quickstart/). All paths below are relative to the cloned `linea` folder. It takes about ten minutes.
+
+<Steps>
+
+1. **Create an OAuth application.** On GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**. Homepage `http://localhost:9000`, callback URL `http://localhost:9000/login`. Copy the client ID and generate a client secret.
+
+2. **Save the secrets** in `apps/server/.env.local` (not tracked by git):
+
+   ```ini
+   GITHUB_CLIENT_ID=<Client ID>
+   GITHUB_CLIENT_SECRET=<Client secret>
+   ```
+
+3. **Name the administrator** in `deploy/.env`: your GitHub username.
+
+   ```ini
+   ADMIN_USERS=<your username>
+   LINEA_CONFIG_DIR=./my-config
+   ```
+
+4. **Choose the host** in a new file, `deploy/my-config/linea.config.yml`:
+
+   ```yaml
+   gitHosts:
+     primary: github
+     github:
+       clientId: ${GITHUB_CLIENT_ID}
+       clientSecret: ${GITHUB_CLIENT_SECRET}
+     gitlab:
+       enabled: false
+   ```
+
+5. **Restart** and sign in with the **GitHub** button at [http://localhost:9000](http://localhost:9000).
+
+   ```bash
+   cd deploy
+   docker compose up -d --force-recreate server
+   ```
+
+</Steps>
+
+## Publish the metamodels (once)
+
+Lines are made with metamodels that LINEA reads from GitHub. The server image carries them; publish them from `deploy/`:
+
+```bash
+docker compose exec -e GITHUB_TOKEN=<token with repo scope> server \
+  node scripts/publish-registry.mjs --host github --owner <owner> \
+  --dir /srv/registry --registry github:<owner>/linea-registry
+```
+
+Then add to `deploy/.env` and run `docker compose up -d`:
+
+```ini
+LINEA_REGISTRY=github:<owner>/linea-registry
+LINEA_FEATURE_METAMODEL=github:<owner>/featuremodel
+```
+
+<Aside type="note">
+For a server other people reach, replace `http://localhost:9000` by its public address, both in the application and in `REDIRECT_URI`. Permissions, webhooks and troubleshooting: [Connect GitHub in detail](/configure/github-oauth/).
+</Aside>

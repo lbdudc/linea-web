@@ -1,78 +1,64 @@
 ---
-title: Quickstart
-description: Run LINEA locally with the built-in git host and generate your first product.
+title: Quickstart (local)
+description: Run LINEA on your machine with one command and generate your first product. No GitHub or GitLab account needed.
 sidebar:
   order: 1
 ---
 
-import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+import { Steps, Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This quickstart runs LINEA on your machine with the **`local` git host**: repositories live on the LINEA server, so you need no GitLab or GitHub account. You will sign in, create a line, add a product and generate it.
+You need **Docker with Compose v2** and `git`. Repositories stay inside LINEA (the `local` git host).
 
-<Aside type="note" title="What you need">
-Docker with Compose. (To run from source instead you need Node.js 22, Git 2.38 or later, and the `linea`, `linea-plugins` and `linea-metamodels` repositories checked out side by side: see [Development setup](/install/development/).)
+## 1. Start it
+
+```bash
+git clone --depth 1 https://github.com/lbdudc/linea && linea/deploy/install.sh
+```
+
+The script writes `linea/deploy/.env` with new secrets, starts everything and **prints the admin password**. Open [http://localhost:9000](http://localhost:9000) and sign in as `admin`.
+
+<Aside type="tip" title="Without the script (Windows, say)">
+In `linea/deploy`: copy `.env.example` to `.env`, set `JWT_SIGN_KEY` and `LINEA_ADMIN_PASSWORD`, then `docker compose up -d`.
 </Aside>
-
-## 1. Start the stack
-
-<Steps>
-
-1. **Get the Compose files** and set your secrets. The defaults use the `local` git host.
-
-   ```bash
-   git clone https://github.com/lbdudc/linea
-   cd linea/deploy
-   cp .env.example .env     # change JWT_SIGN_KEY and LINEA_ADMIN_PASSWORD
-   ```
-
-2. **Start it.** It pulls the published images (`ghcr.io/lbdudc/linea-server` and `linea-client`), MongoDB and a proxy.
-
-   ```bash
-   docker compose up -d
-   ```
-
-3. **Open** [http://localhost:9000](http://localhost:9000) and sign in as `admin` with the `LINEA_ADMIN_PASSWORD` you set. It is an administrator.
-
-</Steps>
 
 ## 2. Create a line
 
 <Steps>
 
-1. Open **Lines → Create SPL**.
-2. Enter a name (letters, digits, `.`, `-`, `_`), a version and a description.
-3. Choose the kind **Simple SPL**.
-4. Save. LINEA creates the line's repository.
-5. Open the **Feature model** tab and add a few features under the root (a feature model with only its root cannot be generated).
+1. Open **Lines → Create SPL**, give it a name and a version, choose **Simple SPL** and save.
+2. In its **Feature model** tab, add a few features under the root (a root alone cannot be generated).
 
 </Steps>
 
-Not sure which kind to choose? See [Line types](/concepts/line-types/). **Modular** lines (the recommended kind for reuse) are made of modules from a [registry](/configure/registry/): the Docker image carries the metamodels but not the modules, so publish yours first.
-
-## 3. Add a product and generate it
+## 3. Generate a product
 
 <Steps>
 
-1. In the line, click **Create product** and give it a name and a version.
-2. Open the product's **Configuration** tab and tick the features it needs. The tree validates your selection as you go.
-3. Click **Generate product**. LINEA derives the code, commits it to the `bigbang` branch and opens a merge request into `main`.
-4. Open the product's **Versions & syncs** tab to follow the stages, then merge the `bigbang → main` request on the git host.
+1. In the line, click **Create product**.
+2. In the product's **Configuration** tab, tick the features it needs.
+3. Click **Generate product**, then follow it in **Versions & syncs**.
+4. Merge the `bigbang → main` request LINEA opened.
 
 </Steps>
 
-## What you just did
+## Day to day
 
-```mermaid
-flowchart LR
-  A[Sign in] --> B[Create line<br/>from modules]
-  B --> C[Create product<br/>select features]
-  C --> D[Generate]
-  D --> E[bigbang → main<br/>merge request]
-```
+Run these in `linea/deploy`.
 
-## Next steps
+| To | Run |
+|---|---|
+| Stop (data is kept) | `docker compose stop` |
+| Start again | `docker compose up -d` |
+| Update | `git pull && ./install.sh` |
+| See what fails | `docker compose logs -f server` |
+| Use another port | set `PROXY_PORT` and `REDIRECT_URI` in `.env`, then `docker compose up -d` |
 
-- Try a ready-made line: [Start with the calculator example](/get-started/examples/).
-- Move to a real git server: [Connect GitLab](/configure/gitlab-oauth/) or [GitHub](/configure/github-oauth/).
-- Deploy for a team: [Install with Docker](/install/docker/).
-- Learn what happens under the hood: [What happens when a product is generated](/internals/generating-a-product/).
+## Next
+
+<CardGrid>
+	<LinkCard title="Try the examples" description="A calculator line with products, ready to generate." href="/get-started/examples/" />
+	<LinkCard title="Use GitHub" description="Lines and products as GitHub repositories." href="/get-started/github/" />
+	<LinkCard title="Use GitLab" description="Lines and products as GitLab groups." href="/get-started/gitlab/" />
+	<LinkCard title="Turn on plugins" description="Analysis, code editors, AI agents, MCP." href="/get-started/plugins/" />
+	<LinkCard title="Use the command line" description="The same lines from your terminal." href="/get-started/cli/" />
+</CardGrid>

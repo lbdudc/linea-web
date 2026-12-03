@@ -1,0 +1,55 @@
+---
+title: Turn on plugins
+description: Switch on the official plugins, and let LINEA start the services some of them need.
+sidebar:
+  order: 5
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+The official Docker images already carry the plugins. As an administrator, open **Plugins** in the app and switch one on.
+
+| Plugin | Adds | Needs a service? |
+|---|---|---|
+| SPL code editor | Edit a simple line's code in the browser | No |
+| Module code editor | Edit a module's code in the browser | No |
+| Feature model analysis | Dead features, satisfiability, number of products | Yes (flamapy) |
+| MCP server | Use a line from Claude, Cursor and other AI clients | Yes |
+| AI agents | Sync conflicts, line health, evolution | Yes, plus an AI provider key |
+
+## Plugins with a service
+
+In Docker, the server cannot start containers itself; the **plugin runner** does it.
+
+<Steps>
+
+1. Clone the plugins next to `linea`:
+
+   ```bash
+   git clone https://github.com/lbdudc/linea-plugins
+   ```
+
+2. Add to `linea/deploy/.env`:
+
+   ```ini
+   COMPOSE_PROFILES=plugins
+   LINEA_PLUGINS_HOST_DIR=/absolute/path/to/linea-plugins
+   PLUGIN_RUNNER_KEY=<openssl rand -hex 32>
+   LINEA_PLUGIN_RUNNER_URL=http://plugin-runner:7070
+   ```
+
+3. Restart, from `linea/deploy`:
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. In **Plugins**, switch the plugin on. Its card shows the service state and logs. Fill in what **Configure** asks for.
+
+</Steps>
+
+<Aside type="caution">
+The plugin runner holds the Docker socket of the machine. Turn it on only where that is acceptable.
+</Aside>
+
+More: [how plugins work](/configure/plugins/) and the [catalog](/plugins/).

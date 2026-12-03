@@ -145,7 +145,7 @@ Two named volumes keep your data: `mongo-data` and `repos-data` (the repositorie
 ## Changing configuration later
 
 <Aside type="note" title="Environment changes need a recreate">
-Docker reads `env_file` when a container is created. After editing `server/.env`, recreate the server so it picks the change up:
+Docker reads `env_file` when a container is created. After editing `apps/server/.env.local`, recreate the server so it picks the change up:
 
 ```bash
 docker compose up -d --force-recreate server

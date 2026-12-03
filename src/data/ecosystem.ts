@@ -12,7 +12,7 @@ export const ecosystem: { icon: string; name: string; text: string; items: [stri
 		icon: 'terminal',
 		name: 'Command line',
 		text: 'The same work from a shell, with your editor and git. Runs on Bun, also offline.',
-		items: [['@lbdudc/linea-cli', links.npm.cli], ['CLI guide', '/guides/cli/']],
+		items: [['@lbdudc/linea-cli', links.npm.cli], ['CLI guide', '/get-started/cli/']],
 	},
 	{
 		icon: 'package',
@@ -31,6 +31,12 @@ export const ecosystem: { icon: string; name: string; text: string; items: [stri
 		name: 'Metamodels',
 		text: 'The languages that describe what a line is made of: data, GIS, forms, menus and more.',
 		items: [['linea-metamodels', links.repo.metamodels], ['About metamodels', '/concepts/metamodels/']],
+	},
+	{
+		icon: 'box',
+		name: 'Examples',
+		text: 'A calculator line, its modules and products, ready to generate.',
+		items: [['linea-examples', links.repo.examples], ['Walkthrough', '/get-started/examples/']],
 	},
 	{
 		icon: 'branch',

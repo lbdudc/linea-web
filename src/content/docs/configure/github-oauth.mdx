@@ -11,6 +11,10 @@ LINEA signs people in with a **GitHub OAuth App** and then works with their own 
 
 <Badge text="Needs about 10 minutes" variant="note" />
 
+:::tip
+On your own machine with Docker? The short path is [Use GitHub](/get-started/github/).
+:::
+
 ## How lines and products map to GitHub
 
 | In LINEA | On GitHub |
@@ -60,12 +64,12 @@ If your organisation restricts third-party applications, an **organisation owner
 
 <Steps>
 
-1. Add the values to `apps/server/.env`:
+1. Add the values to `apps/server/.env.local` (Docker) or `apps/server/.env` (from source):
 
    <Tabs>
    <TabItem label="GitHub.com">
 
-   ```ini title="server/.env"
+   ```ini title="apps/server/.env.local"
    JWT_SIGN_KEY=<output of: openssl rand -hex 32>
 
    GITHUB_CLIENT_ID=<Client ID>
@@ -78,7 +82,7 @@ If your organisation restricts third-party applications, an **organisation owner
    </TabItem>
    <TabItem label="GitHub Enterprise Server">
 
-   ```ini title="server/.env"
+   ```ini title="apps/server/.env.local"
    JWT_SIGN_KEY=<output of: openssl rand -hex 32>
 
    GITHUB_URL=https://ghe.example.com

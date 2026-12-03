@@ -8,6 +8,7 @@ export const links = {
 		linea: gh('linea'),
 		plugins: gh('linea-plugins'),
 		metamodels: gh('linea-metamodels'),
+		examples: gh('linea-examples'),
 		web: gh('linea-web'),
 	},
 	issues: `${gh('linea')}/issues`,
@@ -26,23 +27,4 @@ export const links = {
 		client: `https://github.com/${org}/linea/pkgs/container/linea-client`,
 		runner: `https://github.com/${org}/linea/pkgs/container/linea-plugin-runner`,
 	},
-};
-
-/** The commands the site shows, in one place, so they match the packages and images that are published. */
-export const commands = {
-	docker: [
-		'git clone ' + gh('linea') + ' && cd linea/deploy',
-		'cp .env.example .env',
-		'docker compose up -d',
-	],
-	cli: ['bunx @lbdudc/linea-cli'],
-	/** A session of the terminal client: [command, what it does]. */
-	cliSession: [
-		['linea login', 'the server and your git host'],
-		['linea get gis-apps', 'the line and its products, as git clones'],
-		['cd ~/linea/gis-apps && linea open', 'your editor, with the modules it uses'],
-		['linea check', 'do the modules and models fit?'],
-		['linea push -m "Add reports"', 'a branch and a merge request'],
-	],
-	source: ['git clone ' + gh('linea'), 'cd linea && npm install', 'npm run dev'],
 };
