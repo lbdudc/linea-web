@@ -644,3 +644,15 @@ g[fill='url(#g-core)'] ~ .nd-ico,.dg .nd-ico{color:var(--on-c)}
 .mkt-how a{color:var(--ln-primary)}
 .mkt-catalog{margin:0 0 28px}
 .mkt-catalog img{object-position:top center}
+
+/* cli and ecosystem */
+.cli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.cli .sec__head{margin-bottom:24px}
+.cli__list{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:12px;color:var(--ln-body)}
+.cli__list li{display:flex;gap:10px;align-items:flex-start}
+.cli__list .icon{color:var(--ln-primary);flex:none;margin-top:4px}
+.eco{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.eco .host h3{display:flex;align-items:center;gap:10px}
+.eco ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px;font-family:var(--ln-mono);font-size:.84rem}
+.eco .host:nth-child(1){--c:var(--c-blue)}.eco .host:nth-child(2){--c:var(--c-green)}.eco .host:nth-child(3){--c:var(--c-violet)}.eco .host:nth-child(4){--c:var(--c-amber)}.eco .host:nth-child(5){--c:var(--c-cyan)}.eco .host:nth-child(6){--c:#fc6d26}
+@media (max-width:960px){.cli,.eco{grid-template-columns:minmax(0,1fr)}}

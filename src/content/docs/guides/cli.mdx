@@ -1,0 +1,64 @@
+---
+title: "The command line"
+description: "Work on lines and products from your terminal with linea: get, check, push and generate."
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`linea` does what the web interface does, and lets you take lines, products, modules and metamodels onto your machine, work on them in your editor and send the changes back.
+
+## Install
+
+It needs [Bun](https://bun.sh) and `git`.
+
+```bash
+bun add -g @lbdudc/linea-cli    # then: linea
+bunx @lbdudc/linea-cli          # or run it once
+```
+
+## The basic loop
+
+```bash
+linea login                     # once: the server and your git host
+linea get gis-apps              # the line and its products, as git clones
+cd ~/linea/gis-apps
+linea open                      # your editor, with the modules it uses
+linea check                     # do the modules and the products' models fit?
+linea push -m "Add reports"     # checks, pushes a branch, opens the merge request
+```
+
+`push` never touches the default branch unless you pass `--direct`.
+
+Every command works as `linea <command>` in a shell, and as `<command>` in the interactive window that `linea` alone opens.
+
+## Typical tasks
+
+| You want to | Commands |
+|---|---|
+| Configure a product | `product new shop --features A,B`, `product show shop`, `check shop`, `generate shop` |
+| Write a module | `module new auth`, `check auth`, `module publish auth --bump minor --to my-group` |
+| Start with no server | `mode offline`, `spl new gis`, `spl add github:acme/auth`, later `login` and `push` |
+| Use it in CI | `linea --json check` (exit code 1 when something does not fit) |
+
+## Generate here or on the server
+
+`generate` derives the product on your machine, into its folder; `push` sends it. `generate --remote` has LINEA derive it, open the merge requests and follow the pipeline.
+
+## Server and offline modes
+
+<Aside type="note" title="linea never switches by itself">
+`mode` shows where you are, `mode server` and `mode offline` choose it, and `--offline` applies to one command.
+</Aside>
+
+## Signing in
+
+| How | Command |
+|---|---|
+| Browser | `linea login gitlab` (or `github`) |
+| Code, on a machine with no browser | `linea login gitlab --device` |
+| Personal access token | `linea login gitlab --token <token or file>` |
+| LINEA's own accounts | `linea login local --username ana --password <password or file>` |
+
+`linea help` lists every command and `linea help <command>` explains one. The full reference is in the [package README](https://github.com/lbdudc/linea/tree/main/packages/cli#readme).

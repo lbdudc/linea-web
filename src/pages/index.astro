@@ -10,6 +10,10 @@ import LineToProducts from '../components/diagrams/LineToProducts.astro';
 import GenerationFlow from '../components/diagrams/GenerationFlow.astro';
 import Architecture from '../components/diagrams/Architecture.astro';
 import { links, commands } from '../data/links';
+import { ecosystem } from '../data/ecosystem';
+import { latestRelease, releaseApi } from '../data/release';
+
+const release = await latestRelease();
 ---
 <Landing
 	title="LINEA – Software product line management"
@@ -26,6 +30,7 @@ import { links, commands } from '../data/links';
 					<a class="btn btn--ghost" href="/introduction/">Read the docs</a>
 				</div>
 				<p class="hero__req"><Icon name="terminal" size={15} /> Node.js 22 · MongoDB · Git 2.38+</p>
+				<p class="hero__req" data-release={releaseApi}><Icon name="tag" size={15} /> <a href={release?.url ?? links.releases}>Latest release <b>{release?.tag}</b></a></p>
 			</div>
 			<Shot name="lines-products" ratio="1456/520" alt="The FieldService product line in LINEA, listing its three products" eager sizes="(min-width: 1200px) 1180px, 100vw" />
 		</div>
@@ -154,6 +159,47 @@ import { links, commands } from '../data/links';
 		</div>
 	</section>
 
+	<!-- 8b. cli -->
+	<section class="sec" id="cli">
+		<div class="wrap cli">
+			<div data-reveal>
+				<div class="sec__head">
+					<h2>The same lines, from your terminal.</h2>
+					<p><code>linea</code> brings a line and its products to your machine as git clones. Work in your own editor, then send the changes back as merge requests.</p>
+				</div>
+				<ul class="cli__list">
+					<li><Icon name="merge" size={16} />Checks before it pushes; never writes to the default branch unless you ask</li>
+					<li><Icon name="monitor" size={16} />One command at a time for scripts and CI, or an interactive window</li>
+					<li><Icon name="box" size={16} />Works offline: create, check and generate with no server</li>
+				</ul>
+				<a class="btn btn--ghost" href="/guides/cli/">CLI guide <Icon name="arrow" size={18} /></a>
+			</div>
+			<div class="term" data-reveal>
+				<div class="term__bar"><Icon name="terminal" size={15} /> linea</div>
+<pre>{commands.cliSession.map(([c, note]) => <><span class="p">$</span> {c}{'\n'}<span class="c">  # {note}</span>{'\n'}</>)}</pre>
+			</div>
+		</div>
+	</section>
+
+	<!-- 8c. ecosystem -->
+	<section class="sec sec--tint" id="ecosystem">
+		<div class="wrap">
+			<div class="sec__head" data-reveal>
+				<h2>One ecosystem, several pieces.</h2>
+				<p>Use the web app alone, or add what you need. Everything is open source under Apache-2.0.</p>
+			</div>
+			<div class="eco" data-stagger>
+				{ecosystem.map((e) => (
+					<div class="host">
+						<h3><span class="ico"><Icon name={e.icon} size={18} /></span>{e.name}</h3>
+						<p>{e.text}</p>
+						<ul>{e.items.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+					</div>
+				))}
+			</div>
+		</div>
+	</section>
+
 	<!-- 9. install -->
 	<section class="sec" id="install">
 		<div class="wrap">
@@ -190,4 +236,16 @@ import { links, commands } from '../data/links';
 			</div>
 		</div>
 	</section>
+	<script>
+		const el = document.querySelector<HTMLElement>('[data-release]');
+		if (el)
+			fetch(el.dataset.release!)
+				.then((r) => (r.ok ? r.json() : null))
+				.then((r) => {
+					if (!r) return;
+					el.querySelector('a')!.href = r.html_url;
+					el.querySelector('b')!.textContent = r.tag_name;
+				})
+				.catch(() => {});
+	</script>
 </Landing>
