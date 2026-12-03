@@ -14,7 +14,7 @@
 		<button type="button" class="clid__btn" data-reset>Reset</button>
 	</div>
 	<div class="clid__body">
-	<div class="clid__side" aria-hidden="true" data-side></div>
+	<div class="clid__side" data-side></div>
 	<div class="clid__main">
 	<div class="clid__screen" data-screen tabindex="-1">
 		<div class="clid__welcome">
@@ -34,7 +34,7 @@
 		<span class="clid__brand" aria-hidden="true">❯</span>
 		<input data-input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a linea command" placeholder="type a command, or press Tab" />
 	</label>
-	<div class="clid__status"><span data-where>not in an SPL</span><span class="f">○ offline · this machine only</span></div>
+	<div class="clid__status"><span data-where>not in an SPL</span><button type="button" class="clid__open" data-open>Issues &amp; MRs</button><span class="f">○ offline · this machine only</span></div>
 	</div>
 	</div>
 	<div class="clid__groups" role="group" aria-label="Kinds of command" data-groups></div>
@@ -43,6 +43,7 @@
 
 <script>
 	import session from '../data/cli-session.json';
+	import { openDetail, type Kind } from '../scripts/cli-details';
 
 	type Entry = { why: string; out: string; to?: string; inside?: boolean };
 	// what is typed -> what the CLI answered
@@ -71,19 +72,27 @@
 
 		// the side panel of the window: what the workspace has, as far as the session has made it
 		const renderSide = () => {
-			const group = (title: string, names: [string, boolean][]) => [
+			// a name opens its page, as in the CLI
+			const entry = (kind: Kind, name: string, cls: string, text: string) => {
+				const b = el('button', cls, text);
+				b.type = 'button';
+				b.title = `Open ${kind} ${name}`;
+				b.addEventListener('click', () => openDetail(root, kind, name));
+				return b;
+			};
+			const group = (title: string, kind: Kind, names: [string, boolean][]) => [
 				el('div', 'f', `▾ ${title} (${names.length})`),
-				...(names.length ? names.map(([n, on]) => el('div', on ? 'is-current' : 'warn', `${on ? '▸' : '●'} ${n}`)) : [el('div', 'f', '  none here yet')]),
+				...(names.length ? names.map(([n, on]) => entry(kind, n, on ? 'is-current' : 'warn', `${on ? '▸' : '●'} ${n}`)) : [el('div', 'f', '  none here yet')]),
 			];
 			const line = done.has('spl new shop-line --kind modular --modules auth');
 			const made = (cmd: string, name: string): [string, boolean][] => (done.has(cmd) ? [[name, false]] : []);
 			side.replaceChildren(
-				...group('SPLs', [...(line ? [['shop-line', inLine] as [string, boolean]] : []), ...made('spl new blog --kind plain', 'blog'), ...made('spl new survey-kit --kind project', 'survey-kit')]),
-				...(inLine && done.has('product new shop') ? [el('div', 'warn', '  ● shop')] : []),
-				...(inLine && done.has('product new market') ? [el('div', 'warn', `  ● ${done.has('product rename market bazaar') ? 'bazaar' : 'market'}`)] : []),
-				...group('Modules', [...(done.has('module new auth') || line ? [['auth', false] as [string, boolean]] : []), ...made('module new maps', 'maps')]),
-				...group('Metamodels', [['common', false], ['featuremodel', false], ...made('metamodel new survey', 'survey')]),
-				el('div', 'f clid__legend', '● here only'),
+				...group('SPLs', 'spl', [['field-service', false], ...(line ? [['shop-line', inLine] as [string, boolean]] : []), ...made('spl new blog --kind plain', 'blog'), ...made('spl new survey-kit --kind project', 'survey-kit')]),
+				...(inLine && done.has('product new shop') ? [entry('product', 'shop', 'warn', '  ● shop')] : []),
+				...(inLine && done.has('product new market') ? [entry('product', done.has('product rename market bazaar') ? 'bazaar' : 'market', 'warn', `  ● ${done.has('product rename market bazaar') ? 'bazaar' : 'market'}`)] : []),
+				...group('Modules', 'module', [...(done.has('module new auth') || line ? [['auth', false] as [string, boolean]] : []), ...made('module new maps', 'maps')]),
+				...group('Metamodels', 'metamodel', [['common', false], ['featuremodel', false], ...made('metamodel new survey', 'survey')]),
+				el('div', 'f clid__legend', '● here only · click to open'),
 			);
 		};
 
@@ -172,6 +181,7 @@
 		};
 
 		const reset = () => {
+			root.querySelector('.clid__detail')?.remove();
 			log.replaceChildren(); done.clear(); group = 'Tour'; inLine = false; input.value = '';
 			where.textContent = 'not in an SPL'; where.className = '';
 			screen.scrollTop = 0;
@@ -188,6 +198,7 @@
 		new MutationObserver(() => { delete root.dataset.theme; mark(); }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 		mark();
 		$('[data-reset]').addEventListener('click', reset);
+		$('[data-open]').addEventListener('click', () => openDetail(root, 'spl', 'field-service'));
 		screen.addEventListener('click', () => { if (!getSelection()?.toString()) input.focus({ preventScroll: true }); });
 		input.addEventListener('input', () => { picked = 0; renderMenu(); });
 		input.addEventListener('blur', () => { menu.hidden = true; });
@@ -219,7 +230,7 @@
 	.clid {
 		--t-bg: #0f172a; --t-bar: #111c33; --t-fg: #f1f5f9; --t-muted: #94a3b8; --t-faint: #7d90a8; --t-brand: #60a5fa;
 		--t-ok: #4ade80; --t-bad: #f87171; --t-warn: #f59e0b; --t-border: #334155; --t-quote: #1e293b;
-		border: 1px solid var(--t-border); border-radius: 4px; overflow: hidden; background: var(--t-bg); color: var(--t-fg);
+		position: relative; border: 1px solid var(--t-border); border-radius: 4px; overflow: hidden; background: var(--t-bg); color: var(--t-fg);
 		font-family: var(--ln-mono, ui-monospace, monospace); font-size: 0.82rem; line-height: 1.55; text-align: left;
 		box-shadow: 0 24px 60px -34px rgba(15, 23, 42, 0.65);
 	}
@@ -242,6 +253,28 @@
 	.clid .clid__side > div { margin: 0; }
 	.clid__side .is-current { color: var(--t-brand); background: var(--t-quote); font-weight: 600; }
 	.clid .clid__legend { margin-top: auto; }
+	.clid__side button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; white-space: pre; cursor: pointer; flex: none; }
+	.clid__side button.warn { color: var(--t-warn); }
+	.clid__side button:hover { background: var(--t-quote); text-decoration: underline; }
+	.clid__side .clid__legend { white-space: normal; }
+	.clid__open { font: inherit; color: var(--t-brand); background: none; border: 1px solid var(--t-border); border-radius: 6px; padding: 0 8px; margin-right: auto; cursor: pointer; }
+	.clid__detail { position: absolute; inset: 44px 24px 24px; z-index: 5; display: flex; flex-direction: column; background: var(--t-bg); border: 1px solid var(--t-brand); border-radius: 10px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7); outline: 0; }
+	.clid__detail > * { margin: 0; }
+	.clid__dhead, .clid__dtabs, .clid__dfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 14px; }
+	.clid__dhead { border-bottom: 1px solid var(--t-border); }
+	.clid__dhead .clid__btn:first-of-type { margin-left: auto; }
+	.clid__dhead > * , .clid__dfoot > * { margin: 0; }
+	.clid__dtabs button { margin: 0; font: inherit; color: var(--t-muted); background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+	.clid__dtabs [aria-pressed='true'] { color: var(--t-fg); background: var(--t-quote); border-color: var(--t-brand); }
+	.clid__dbody { flex: 1; min-height: 0; overflow: auto; padding: 8px 14px; margin: 0; }
+	.clid__dbody > * { margin: 0 0 8px; }
+	.clid__dbody dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 18px; }
+	.clid__dbody :is(dt, dd) { margin: 0; padding: 0; }
+	.clid__dbody pre { font: inherit; background: none; color: inherit; border: 0; padding: 0; white-space: pre; overflow-x: auto; }
+	.clid__line { display: grid; grid-template-columns: 7ch minmax(0, 1fr) auto; gap: 12px; width: 100%; font: inherit; color: var(--t-fg); text-align: left; background: none; border: 0; border-bottom: 1px solid var(--t-border); border-radius: 0; padding: 6px 4px; cursor: pointer; }
+	.clid .clid__dbody > .clid__line { margin: 0; }
+	.clid__line:hover { background: var(--t-quote); }
+	.clid__dfoot { border-top: 1px solid var(--t-border); min-height: 42px; }
 	.clid__main { display: flex; flex-direction: column; min-width: 0; }
 	.clid :is(p, ul, li) { margin: 0; padding: 0; list-style: none; }
 	.clid b { font-weight: 600; }
@@ -288,5 +321,5 @@
 	.clid__chip:hover, .clid__chip.is-next { border-color: var(--t-brand); }
 	.clid__chip.is-next { box-shadow: 0 0 0 1px var(--t-brand); }
 	.clid button:focus-visible { outline: 2px solid var(--t-brand); outline-offset: 2px; }
-	@media (max-width: 600px) { .clid { font-size: 0.74rem; } .clid__sim { display: none; } .clid__title { margin-right: auto; } .clid__body { grid-template-columns: minmax(0, 1fr); } .clid__side { display: none; } }
+	@media (max-width: 600px) { .clid { font-size: 0.74rem; } .clid__sim { display: none; } .clid__title { margin-right: auto; } .clid__detail { inset: 40px 6px 6px; } .clid__body { grid-template-columns: minmax(0, 1fr); } .clid__side { display: none; } }
 </style>
