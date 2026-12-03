@@ -105,12 +105,12 @@ const release = await latestRelease();
 		<div class="wrap">
 			<div class="sec__head">
 				<h2>Add only what your team needs.</h2>
-				<p>Analysis, AI agents, a code editor and an MCP server are plugins. Switch them on from the web app, without restarting. <a href="/plugins/">Browse the catalog</a></p>
+				<p>AI agents, analysis, a code editor and an MCP server are plugins. Switch them on from the web app, without restarting. <a href="/plugins/">Browse the catalog</a></p>
 			</div>
 			<div class="plugweb">
 				<Tour demo="plugin-demo" grouped side shortcuts={[
-					{ view: 'analysis', icon: 'chart', label: 'Feature model analysis', why: 'Core and dead features, satisfiability and how many products your model allows.', url: '/lines/OnlineStore?tab=models' },
 					{ view: 'agents', icon: 'bot', label: 'AI agents', why: 'Four agents carry changes between a line and its products. A person decides in each issue.', url: '/agents' },
+					{ view: 'analysis', icon: 'chart', label: 'Feature model analysis', why: 'Core and dead features, satisfiability and how many products your model allows.', url: '/lines/OnlineStore?tab=models' },
 					{ view: 'code:result', icon: 'file', label: 'SPL code editor', why: 'Edit annotated code in the browser and try a derivation without creating a product.', url: '/lines/OnlineStore?tab=code' },
 					{ view: 'extra', icon: 'server', label: 'MCP server', why: 'Let Claude, Cursor or your own agent read and change a line.', url: '/mcp/<line id>' },
 				]}>

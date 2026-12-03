@@ -72,7 +72,12 @@ const extra = Astro.slots.has('extra');
 			press(e.data.demoView);
 			theme();
 		});
-		frame.addEventListener('load', theme);
+		frame.addEventListener('load', () => {
+			theme();
+			// the capture opens on its own start view: ask for the first choice on the list
+			// (its own "ready" message may already have lit another chip, so go by the list)
+			if (!extra || extra.hidden) frame.contentWindow?.postMessage({ show: chips[0].dataset.show }, '*');
+		});
 		new MutationObserver(theme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 	}
 </script>

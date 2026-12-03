@@ -396,16 +396,17 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;--
 .glow{background-image:radial-gradient(260px circle at var(--mx,-400px) var(--my,-400px),color-mix(in srgb,var(--c,var(--ln-primary)) 14%,transparent),transparent 70%)}
 
 /* diagram timelines */
-.motion [data-state]{transition:opacity .4s ease}
-.motion [data-state='idle']{opacity:.32}
-.motion [data-state='idle']:is(:root[data-theme='light'] *){opacity:.5}
-.motion [data-state='active']{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c,var(--ln-primary)) 80%,transparent))}
+.motion svg [data-state]{transition:opacity .4s ease}
+.motion svg [data-state='idle']{opacity:.32}
+.motion svg [data-state='idle']:is(:root[data-theme='light'] *){opacity:.5}
+.motion svg [data-state='active']{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c,var(--ln-primary)) 80%,transparent))}
 .motion .dg-prod[data-state] .dg-feat2{transition:opacity .4s}
 .dg-hub .spin{transform-box:fill-box;transform-origin:center}
 .motion .dg-hub[data-state='active'] .spin{animation:spin 2s linear infinite}
 @keyframes spin{to{rotate:360deg}}
 .tl-dot{opacity:0;pointer-events:none}
 
+@media (min-width:961px) and (min-height:600px){
 /* the numbered steps light up with their part of the diagram; the track fills as each one finishes */
 .motion .steps li[data-state],.motion .points li[data-state]{filter:none}
 .motion .steps li::before,.motion .steps h3,.motion .steps p{transition:opacity .35s,scale .35s,box-shadow .35s,background-color .35s,color .35s}
@@ -421,6 +422,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;--
 .motion .points li>*{transition:opacity .35s}
 .motion .points li[data-state='idle']>*{opacity:.4}
 .motion .points li[data-state='active']{border-color:var(--c);box-shadow:0 0 28px -4px color-mix(in srgb,var(--c) 65%,transparent)}
+}
 
 /* sections with a diagram stay put while the scroll plays it */
 @media (min-width:961px) and (min-height:600px){
@@ -442,3 +444,9 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;--
 
 /* blurred SVG shadows are repainted with every step of a diagram: leave them out */
 .dg [filter]{filter:none}
+
+/* small screens: keep diagrams readable and let them scroll sideways */
+@media (max-width:760px){
+	.dgwrap,.lt__dia{overflow-x:auto;padding:12px}
+	.dgwrap .dg,.lt__dia .dg{min-width:640px}
+}

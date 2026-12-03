@@ -44,14 +44,8 @@ export function mountField(): ((dt: number, time: number) => void) | null {
 
 	// scrolling drags the field along
 	let scrolled = scrollY;
-	let skipped = 0;
-	return (step, time) => {
+	return (dt, time) => {
 		if (lost || !width) return;
-		// a slow ambient effect: every other frame is plenty
-		skipped += step;
-		if (skipped < 1 / 31) return;
-		const dt = skipped;
-		skipped = 0;
 		field.driftY = Math.max(-1.4, Math.min(1.4, ((scrollY - scrolled) / Math.max(dt, 0.001) / height) * 0.4));
 		scrolled = scrollY;
 		for (const w of WALKERS) {
@@ -60,7 +54,7 @@ export function mountField(): ((dt: number, time: number) => void) | null {
 		}
 		field.frame(dt, time);
 		// slower than 38 fps for a while: spend less on it
-		slow = step > 1 / 38 ? slow + 1 : Math.max(0, slow - 1);
+		slow = dt > 1 / 38 ? slow + 1 : Math.max(0, slow - 1);
 		if (slow > 90 && field.iterations > 4) {
 			field.iterations = 4;
 			slow = 0;
