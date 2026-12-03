@@ -671,3 +671,15 @@ g[fill='url(#g-core)'] ~ .nd-ico,.dg .nd-ico{color:var(--on-c)}
 .hero.hero--compact h1{max-width:24ch;text-wrap:balance}
 .hero--compact .hero__cta,.hero--compact .hero__req{justify-content:center}
 .sec--first{min-height:0;padding:40px 0 64px}
+
+/* ---------- the two ways to use LINEA ---------- */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:32px auto 0;text-align:left}
+.way{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid var(--ln-border);border-top:3px solid var(--ln-button);border-radius:6px;background:var(--ln-card);transition:border-color .2s ease}
+.way:hover{border-color:var(--ln-button)}
+.way>span:nth-child(2){display:grid;gap:4px;flex:1}
+.way b{color:var(--ln-text);font-size:1.05rem;font-weight:600}
+.way small{color:var(--ln-muted);font-size:.88rem;line-height:1.45}
+.way>.icon{color:var(--ln-primary)}
+.ways__note{margin-top:14px;font-size:.92rem;color:var(--ln-muted)}
+.way-tag{display:inline-flex;align-items:center;gap:8px;justify-self:start;font-family:var(--ln-mono);font-size:.82rem!important;color:var(--ln-primary)!important}
+@media (max-width:700px){.ways{grid-template-columns:minmax(0,1fr)}}
