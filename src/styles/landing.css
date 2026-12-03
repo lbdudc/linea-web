@@ -377,7 +377,7 @@ label.uvl__row:hover{background:var(--ln-highlight)}
 body{isolation:isolate}
 body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;--line:color-mix(in srgb,var(--ln-text) 5%,transparent);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px}
 .field{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.38}
-:root[data-theme='light'] .field{opacity:.22}
+:root[data-theme='light'] .field{opacity:.42}
 
 .cfg,.bf,.dgwrap,.points li,.lt__tabs button,.lt__dia,.lt__uvl,.mcp__box{--surface:color-mix(in srgb,var(--ln-card) 86%,transparent);background-color:var(--surface);border-color:color-mix(in srgb,var(--ln-border) 80%,transparent)}
 .cfg,.bf,.dgwrap,.points li,.lt__tabs button,.lt__dia{border-radius:16px;box-shadow:0 24px 56px -36px rgba(0,0,0,.6)}
@@ -450,3 +450,13 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;--
 	.dgwrap,.lt__dia{overflow-x:auto;padding:12px}
 	.dgwrap .dg,.lt__dia .dg{min-width:640px}
 }
+
+/* light theme: the dark one's character on paper. Blue-tinted ground, bright blue accent, drawn edges, coloured glows */
+:root[data-theme='light']{--ln-ground:#e8ecfb;--ln-card:#f8f9ff;--ln-raised:#dfe5fa;--ln-border:#b4c0ee;--ln-text:#0f1638;--ln-body:#283158;--ln-muted:#4a5583;--ln-faint:#8793c4;--ln-primary:#2563eb;--ln-highlight:rgba(37,99,235,.13)}
+:root[data-theme='light'] body::before{--line:rgba(55,65,190,.11)}
+:root[data-theme='light'] :is(.cfg,.bf,.dgwrap,.points li,.lt__tabs button,.lt__dia){border:1px solid var(--ln-border);box-shadow:0 24px 56px -34px rgba(49,46,160,.55)}
+:root[data-theme='light'] .lt__tabs button[aria-selected='true']{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c),0 0 28px -6px var(--c)}
+:root[data-theme='light'] .nd{fill:color-mix(in srgb,var(--c) 14%,var(--ln-card));stroke:color-mix(in srgb,var(--c) 70%,transparent)}
+:root[data-theme='light'] .dg-chip2 rect:first-of-type{fill:color-mix(in srgb,var(--c) 16%,var(--ln-card));stroke:color-mix(in srgb,var(--c) 55%,transparent)}
+:root[data-theme='light'] .band{fill:color-mix(in srgb,var(--c) 13%,transparent);stroke:color-mix(in srgb,var(--c) 45%,transparent)}
+.motion svg [data-state='active']:is(:root[data-theme='light'] *){filter:drop-shadow(0 0 9px var(--c,var(--ln-primary)))}

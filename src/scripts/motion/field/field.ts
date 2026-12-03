@@ -48,6 +48,7 @@ interface Buffers {
 export class Field {
   gain = 1;
   glow = 0.6;
+  paper = 0;
   driftY = 0;
   swirl = 16;
   iterations = 8;
@@ -282,6 +283,7 @@ export class Field {
     gl.uniform1f(this.uniform(p, 'time'), time);
     gl.uniform1f(this.uniform(p, 'gain'), this.gain);
     gl.uniform1f(this.uniform(p, 'glow'), this.glow);
+    gl.uniform1f(this.uniform(p, 'paper'), this.paper);
     gl.uniform3f(this.uniform(p, 'cobalt'), this.cobalt[0], this.cobalt[1], this.cobalt[2]);
     this.texture(p, 'dye', 0, b.dye.read.texture);
     this.texture(p, 'velocity', 1, b.velocity.read.texture);
