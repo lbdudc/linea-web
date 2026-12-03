@@ -106,3 +106,14 @@ header.header { backdrop-filter: blur(10px); }
 .sl-markdown-content td code, .sl-markdown-content th code { overflow-wrap: break-word; word-break: normal; }
 
 .sl-markdown-content code.nw { white-space: nowrap; }
+
+/* scrollbars: a thin rounded thumb in the page's colours, no track */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,#60a5fa 45%,transparent) transparent}
+/* where ::-webkit-scrollbar works, prefer it: the standard properties would switch it off */
+@supports selector(::-webkit-scrollbar){
+	*{scrollbar-width:auto;scrollbar-color:auto}
+	::-webkit-scrollbar{width:10px;height:10px}
+	::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+	::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:999px;background:linear-gradient(#6366f1,#22d3ee) padding-box}
+	::-webkit-scrollbar-thumb:hover{border-width:1px}
+}

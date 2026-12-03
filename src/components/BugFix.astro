@@ -1,13 +1,13 @@
 ---
 import Icon from './Icon.astro';
-// One bug, six customers: copied and pasted into every clone, or fixed once in the line. Both start together.
-const customers = ['North', 'South', 'Coastal', 'East', 'West', 'Central'];
+// One bug, three customers: copied and pasted into every clone, or fixed once in the line. Both start together.
+const customers = ['North', 'East', 'West'];
 const steps = ['Copy', 'Paste', 'Test', 'Push'];
 ---
 <div class="bf" data-bugfix data-customers={customers.join(',')}>
 	<div class="bf__bar">
-		<p>The same bug reaches six customers.</p>
-		<button type="button" class="btn" data-run>Fix the bug</button>
+		<p>The same bug reaches three customers.</p>
+		<span class="bf__hint">Scroll to fix it ↓</span>
 	</div>
 
 	<div class="bf__side">
@@ -33,7 +33,7 @@ const steps = ['Copy', 'Paste', 'Test', 'Push'];
 		</div>
 		<div class="bf__how">
 			<ol data-steps>{steps.map((s) => <li>{s}</li>)}</ol>
-			<p data-say aria-live="polite">Someone has to paste the fix into every copy.</p>
+			<p data-say>Someone has to paste the fix into every copy.</p>
 		</div>
 	</div>
 
@@ -60,107 +60,116 @@ const steps = ['Copy', 'Paste', 'Test', 'Push'];
 </div>
 
 <script>
+	import { scrub } from '../scripts/motion/timeline';
+
 	const root = document.querySelector<HTMLElement>('[data-bugfix]');
 	if (root) {
 		const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
 		const all = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
 		const names = root.dataset.customers!.split(',');
 		const repos = all('[data-repo]'), products = all('[data-product]'), source = $('[data-source]');
-		const button = $('[data-run]'), dev = $('[data-dev]'), clip = $('[data-clip]');
-		const state = (el: HTMLElement, cls: string, text?: string) => {
-			el.classList.remove('is-bug', 'is-copy', 'is-paste', 'is-test', 'is-push', 'is-warn', 'is-gen', 'is-ok');
-			el.classList.add(...cls.split(' '));
-			const small = el.querySelector('small');
-			if (text && small) small.textContent = text;
+		const dev = $('[data-dev]'), chips = all('[data-steps] li');
+
+		// the whole story as a list of moments; the scroll picks one, so it runs both ways
+		type Card = [string, string];
+		interface Moment { at: number; repos: Card[]; manual: number; step: number; say: string; who: number; clip: boolean }
+		const cards: Card[] = names.map(() => ['is-bug', 'has the bug']);
+		const moments: Moment[] = [];
+		let at = 0, manual = 0;
+		const add = (beats: number, step: number, say: string, who: number, clip = false) => {
+			moments.push({ at, repos: cards.map((c) => [...c] as Card), manual, step, say, who, clip });
+			at += beats;
 		};
-		const step = (i: number) => all('[data-steps] li').forEach((li, j) => { li.className = j < i ? 'is-done' : j === i ? 'is-now' : ''; });
-		// the developer walks to a node
-		const walk = (el: HTMLElement) => { dev.style.transform = `translateX(${el.offsetLeft + el.offsetWidth / 2 - dev.offsetWidth / 2}px)`; };
-		let run = 0;
-		button.addEventListener('click', async () => {
-			const mine = ++run;
-			button.textContent = 'Replay';
-			const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-			const wait = (ms: number) => new Promise<boolean>((ok) => setTimeout(() => ok(mine === run), still ? 0 : ms));
-			[...repos, ...products].forEach((e) => state(e, 'is-bug', 'has the bug'));
-			state(source, 'is-bug');
-			$('[data-manual]').textContent = $('[data-edits]').textContent = '0';
-			step(-1);
-			dev.classList.add('is-on');
-			dev.classList.remove('has-clip');
-			walk(repos[0]);
-
-			// the line: one edit, then every product is generated
-			(async () => {
-				if (!(await wait(1200))) return;
-				state(source, 'is-ok');
-				$('[data-edits]').textContent = '1';
-				if (!(await wait(1200))) return;
-				products.forEach((p) => state(p, 'is-gen', 'generating'));
-				if (!(await wait(2000))) return;
-				products.forEach((p) => state(p, 'is-ok', 'merge request'));
-			})();
-
-			let manual = 0;
-			const did = () => { $('[data-manual]').textContent = String(++manual); };
-			const say = (text: string) => { $('[data-say]').textContent = text; };
-			for (const [i, repo] of repos.entries()) {
-				const name = names[i];
-				walk(repo);
-				if (!(await wait(700))) return;
-
-				step(0); did(); state(repo, 'is-bug is-copy', 'copying');
-				clip.textContent = 'fix';
-				dev.classList.add('has-clip');
-				say(`Copy the fix and take it to ${name}.`);
-				if (!(await wait(1000))) return;
-
-				step(1); did();
-				dev.classList.remove('has-clip');
-				if (name === 'East') {
-					state(repo, 'is-warn', 'conflict!');
-					say('East changed that code, so the paste does not fit.');
-					if (!(await wait(2200))) return;
-					did();
-					say('Someone has to merge it by hand.');
-					if (!(await wait(2000))) return;
-				}
-				state(repo, 'is-paste', 'pasting');
-				if (name !== 'East') say(`Paste it into ${name}'s code.`);
-				if (!(await wait(1000))) return;
-
-				step(2); did(); state(repo, 'is-test', 'testing');
-				say(`Wait for ${name}'s tests.`);
-				if (!(await wait(1100))) return;
-
-				step(3); did(); state(repo, 'is-push', 'pushing');
-				say(`Push ${name}.`);
-				if (!(await wait(700))) return;
-				state(repo, 'is-ok', 'fixed');
+		add(1, -1, 'Someone has to paste the fix into every copy.', 0);
+		names.forEach((name, i) => {
+			cards[i] = ['is-bug is-copy', 'copying'];
+			manual++;
+			add(1, 0, `Copy the fix and take it to ${name}.`, i, true);
+			manual++;
+			if (name === 'East') {
+				cards[i] = ['is-warn', 'conflict!'];
+				add(1.5, 1, 'East changed that code, so the paste does not fit.', i);
+				manual++;
+				add(1.5, 1, 'Someone has to merge it by hand.', i);
 			}
-			step(4);
-			dev.classList.remove('is-on');
-			say(`Done after ${manual} steps by hand. The next bug starts all over again.`);
+			cards[i] = ['is-paste', 'pasting'];
+			add(1, 1, `Paste it into ${name}'s code.`, i);
+			cards[i] = ['is-test', 'testing'];
+			manual++;
+			add(1, 2, `Wait for ${name}'s tests.`, i);
+			cards[i] = ['is-push', 'pushing'];
+			manual++;
+			add(0.7, 3, `Push ${name}.`, i);
+			cards[i] = ['is-ok', 'fixed'];
 		});
+		add(1, 4, `Done after ${manual} steps by hand. The next bug starts all over again.`, -1);
+
+		// the line, over the same stretch: one edit, then every product is generated
+		const line = (t: number): { source: string; edits: number; product: Card } => ({
+			source: t < 1.5 ? 'is-bug' : 'is-ok',
+			edits: t < 1.5 ? 0 : 1,
+			product: t < 3 ? ['is-bug', 'has the bug'] : t < 6 ? ['is-gen', 'generating'] : ['is-ok', 'merge request'],
+		});
+
+		const set = (el: HTMLElement, [cls, text]: Card) => {
+			const wanted = cls.split(' ');
+			// leave a node alone when nothing changes, so its animation is not restarted
+			if (el.dataset.cls !== cls) {
+				el.classList.remove('is-bug', 'is-copy', 'is-paste', 'is-test', 'is-push', 'is-warn', 'is-gen', 'is-ok');
+				el.classList.add(...wanted);
+				el.dataset.cls = cls;
+			}
+			const small = el.querySelector('small');
+			if (small && small.textContent !== text) small.textContent = text;
+		};
+		const text = (s: string, value: string) => { if ($(s).textContent !== value) $(s).textContent = value; };
+		const render = (t: number) => {
+			const m = moments.findLast((x) => x.at <= t) ?? moments[0];
+			repos.forEach((r, i) => set(r, m.repos[i]));
+			const l = line(t);
+			set(source, [l.source, '']);
+			products.forEach((p) => set(p, l.product));
+			text('[data-manual]', String(m.manual));
+			text('[data-edits]', String(l.edits));
+			text('[data-say]', m.say);
+			// toggle, not className: Astro scopes the styles with a class of its own
+			chips.forEach((li, j) => { li.classList.toggle('is-done', j < m.step); li.classList.toggle('is-now', j === m.step); });
+			dev.classList.toggle('is-on', m.who >= 0);
+			dev.classList.toggle('has-clip', m.clip);
+			const node = repos[m.who];
+			if (node) dev.style.transform = `translateX(${node.offsetLeft + node.offsetWidth / 2 - dev.offsetWidth / 2}px)`;
+		};
+		// without motion the page shows how it ends
+		render(at);
+		scrub(root, at, render);
 	}
 </script>
 
 <style>
+	/* the two ways side by side */
+	.bf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.bf__bar { grid-column: 1 / -1; }
+	@media (max-width: 800px) { .bf { grid-template-columns: minmax(0, 1fr); } }
+	.bf__hint { display: none; color: var(--ln-primary); font-size: 0.9rem; }
+	:global(.motion) .bf__hint { display: inline; }
+	/* each product receives the new version down its branch */
+	.bf__row--tree li.is-gen::after { content: ''; position: absolute; bottom: calc(100% + 14px); left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--s); filter: drop-shadow(0 0 6px var(--s)); animation: bf-drop 0.7s ease-in both; }
+	@keyframes bf-drop { to { transform: translateY(18px); opacity: 0; } }
 	.bf { border: 1px solid var(--ln-border); border-radius: 16px; background: var(--ln-ground); overflow: hidden; }
 	.bf__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--ln-border); color: var(--ln-text); }
 	.bf__side { padding: 18px 24px; }
-	.bf__side--line { border-top: 1px solid var(--ln-border); background: color-mix(in srgb, var(--ln-button) 9%, transparent); }
+	.bf__side--line { border-left: 1px solid var(--ln-border); background: color-mix(in srgb, var(--ln-button) 9%, transparent); }
 	.bf__title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 	.bf__count { color: var(--ln-muted); font-size: 0.95rem; }
 	.bf__count b { color: var(--ln-text); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 	.bf__stage { position: relative; padding-top: 44px; }
-	.bf__row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+	.bf__row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 	.bf__row li, .bf__source { --s: #ef4444; display: grid; justify-items: center; gap: 6px; padding: 10px 10px 8px; border: 2px solid color-mix(in srgb, var(--s) 60%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--s) 11%, var(--ln-card)); transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s; }
 	.bf__row b, .bf__source b { color: var(--ln-text); font-weight: 600; font-size: 0.95rem; }
 	.bf__row small { color: var(--ln-muted); font-size: 0.78rem; }
-	.bf__row .is-copy, .bf__row .is-paste, .bf__row .is-test, .bf__row .is-push, .bf__row .is-gen { --s: #60a5fa; box-shadow: 0 0 0 3px color-mix(in srgb, var(--s) 35%, transparent); }
+	.bf__row .is-copy, .bf__row .is-paste, .bf__row .is-test, .bf__row .is-push, .bf__row .is-gen { --s: #60a5fa; box-shadow: 0 0 20px color-mix(in srgb, var(--s) 60%, transparent); }
 	.bf__row .is-copy { --s: #ef4444; }
-	.bf__row .is-warn { --s: #f59e0b; box-shadow: 0 0 0 3px color-mix(in srgb, var(--s) 35%, transparent); animation: bf-shake 0.4s ease 3; }
+	.bf__row .is-warn { --s: #f59e0b; box-shadow: 0 0 20px color-mix(in srgb, var(--s) 60%, transparent); animation: bf-shake 0.4s ease 3; }
 	.bf__row .is-ok, .bf__source.is-ok { --s: #34d399; }
 	/* a tiny file: three lines of code, the middle one is the bug or its fix */
 	.bf__code { display: grid; gap: 4px; width: 100%; padding: 7px; border-radius: 6px; background: var(--ln-ground); }
@@ -198,11 +207,12 @@ const steps = ['Copy', 'Paste', 'Test', 'Push'];
 	.bf__row--tree { position: relative; }
 	.bf__row--tree li { position: relative; }
 	.bf__row--tree li::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; width: 2px; height: 16px; background: var(--ln-button); }
-	.bf__row--tree::before { content: ''; position: absolute; top: -18px; left: calc((100% - 80px) / 12); right: calc((100% - 80px) / 12); height: 2px; background: var(--ln-button); }
+	.bf__row--tree::before { content: ''; position: absolute; top: -18px; left: calc((100% - 32px) / 6); right: calc((100% - 32px) / 6); height: 2px; background: var(--ln-button); }
 	@media (prefers-reduced-motion: reduce) { .bf__row li, .bf__row li *, .bf__dev, .bf__clip { animation: none !important; transition: none !important; } .is-test .bf__test i { width: 100%; } }
 	@media (max-width: 800px) {
 		.bf__side { padding: 16px; }
 		.bf__row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+		.bf__side--line { border-left: 0; border-top: 1px solid var(--ln-border); }
 		.bf__how ol { flex-wrap: wrap; }
 		.bf__source { margin-bottom: 14px; }
 		.bf__source::after, .bf__row--tree::before, .bf__row--tree li::before { display: none; }

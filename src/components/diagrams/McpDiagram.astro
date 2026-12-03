@@ -40,8 +40,8 @@ const does = ['Feature models', 'Products', 'Generation', 'Git repositories'];
 	.mcp__wire::before, .mcp__wire::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; background: var(--ln-primary); opacity: 0.45; }
 	.mcp__wire::after { top: calc(50% + 12px); }
 	.mcp__wire span { position: absolute; left: 0; right: 0; top: -6px; font-size: 0.74rem; color: var(--ln-muted); }
-	.mcp__wire i { position: absolute; top: calc(50% - 3px); left: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ln-primary); animation: mcp-go 2.4s linear infinite; }
-	.mcp__wire i.back { top: calc(50% + 9px); background: #34d399; animation-direction: reverse; animation-delay: 1.2s; }
+	.mcp__wire i { position: absolute; top: calc(50% - 3px); left: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ln-primary); animation: mcp-go 1.2s linear 3 both; }
+	.mcp__wire i.back { top: calc(50% + 9px); background: #34d399; animation-direction: reverse; animation-delay: 0.6s; }
 	@keyframes mcp-go { from { left: 4px; } to { left: calc(100% - 12px); } }
 	@media (prefers-reduced-motion: reduce) { .mcp__wire i { animation: none; } }
 	@media (max-width: 700px) { .mcp { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; } .mcp__wire { height: 28px; } .mcp__wire::before, .mcp__wire::after, .mcp__wire i { display: none; } }

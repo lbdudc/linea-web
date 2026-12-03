@@ -55,3 +55,7 @@ How it works:
   ```
 
 - With a custom domain, set `BASE_PATH: /` and `SITE_URL` to the domain in the workflow.
+
+## Credits
+
+The glyph field behind the landing (`src/scripts/motion/field/`) is ported from [cornercase](https://github.com/usecornercase/cornercase-terminal), MIT License (see the LICENSE file there).

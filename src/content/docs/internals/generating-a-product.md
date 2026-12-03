@@ -30,17 +30,18 @@ Creating a product (`ProductService.createProduct`) performs these operations:
 **Rationale.** Products can be modified by hand. If LINEA overwrote `main` on every generation, those changes would be lost. By updating only `bigbang` and proposing its merge into `main` through a *merge request*, git combines the generated code with the manual changes and, if conflicts occur, they are exposed for resolution. This is the vendor branch pattern with a three-way merge.
 
 ```mermaid
+%%{init: {'gitGraph': {'rotateCommitLabel': false}}}%%
 gitGraph
-  commit id: "creation"
+  commit id: "start"
   branch bigbang
-  commit id: "v1.0.1 generated"
+  commit id: "v1.0.1"
   checkout main
-  commit id: "manual change"
-  merge bigbang id: "MR bigbang to main"
+  commit id: "your edit"
+  merge bigbang id: "MR 1"
   checkout bigbang
-  commit id: "v1.0.2 generated"
+  commit id: "v1.0.2"
   checkout main
-  merge bigbang id: "MR bigbang to main (v1.0.2)"
+  merge bigbang id: "MR 2"
 ```
 
 ## Stages of generation
