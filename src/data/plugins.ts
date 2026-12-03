@@ -41,14 +41,15 @@ export const plugins: Plugin[] = [
 		id: 'agents-plugin',
 		name: 'AI agents',
 		icon: 'bot',
-		summary: 'AI agents that work on your lines: sync resolver, line health, evolution.',
+		summary: 'Four agents that keep a line and its products in step, working on issues.',
 		purpose:
-			'Hands the tedious parts of keeping a line and its products in step to an AI agent: it proposes how to resolve a sync conflict, reviews the health of a line and suggests how it should evolve. The agents appear as pages of LINEA, under Agents.',
-		features: ['Sync conflict resolver', 'Line health review', 'Evolution suggestions', 'Acts as the signed-in person, through LINEA’s API'],
+			'Four agents carry changes between a line and its products, and help each one evolve. They work on issues: a person decides in each one. Their pages are under Agents, where you see what waits for you.',
+		features: ['Harvester: products → line', 'Product updater: line → products', 'SPL and product evolvers', 'A person decides in every issue'],
 		runs: 'in LINEA + service',
 		needs: 'The agents service: image ghcr.io/lbdudc/linea-agents, with its own database and an API key for your AI provider',
 		tags: ['ai', 'agents', 'sync', 'automation'],
 		source: src('agents-plugin'),
+		shot: { name: 'plugin-agents', alt: 'The Agents page with sample data: issues waiting for a person, and the four agents between the line and its products' },
 	},
 	{
 		id: 'spl-code-editor',

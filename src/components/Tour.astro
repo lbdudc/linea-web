@@ -1,16 +1,19 @@
 ---
-// The real LINEA client, captured view by view into public/app-demo/ (scripts/capture-app.mjs), in a window like the CLI's.
-const src = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/app-demo/index.html`;
-const shortcuts = [
-	['home', 'Home', 'health of every line'],
-	['line:FieldService', 'FieldService', 'a modular line'],
-	['line:FieldService:modules', 'Its modules', 'what it is made of'],
-	['product:NorthRegion:models', 'Pick features', 'for one customer'],
-	['modules', 'Module registry', 'reusable pieces'],
-	['cicd', 'CI/CD', 'generations and syncs'],
-];
+// The real LINEA client, captured view by view into public/<demo>/ (scripts/capture-*.mjs), in a browser window.
+interface Shortcut { view: string; label: string; why: string; url?: string }
+interface Props { demo?: string; shortcuts?: Shortcut[]; grouped?: boolean }
+const { demo = 'app-demo', grouped = false, shortcuts = [
+	{ view: 'home', label: 'Home', why: 'health of every line' },
+	{ view: 'line:FieldService', label: 'FieldService', why: 'a modular line' },
+	{ view: 'line:FieldService:modules', label: 'Its modules', why: 'what it is made of' },
+	{ view: 'product:NorthRegion:models', label: 'Pick features', why: 'for one customer' },
+	{ view: 'modules', label: 'Module registry', why: 'reusable pieces' },
+	{ view: 'cicd', label: 'CI/CD', why: 'generations and syncs' },
+] } = Astro.props;
+const src = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${demo}/index.html`;
+const extra = Astro.slots.has('extra');
 ---
-<div class="web" data-web>
+<div class="web" data-web data-grouped={grouped ? '' : undefined}>
 	<div class="web__tabs" aria-hidden="true">
 		<span class="dots"><i></i><i></i><i></i></span>
 		<span class="web__tab"><i></i>LINEA<b>×</b></span>
@@ -18,36 +21,53 @@ const shortcuts = [
 		<span class="web__sim">demo with sample data</span>
 	</div>
 	<div class="web__bar">
-		<button type="button" data-show="home" aria-label="Back to the home view">←</button>
+		<button type="button" data-show={shortcuts[0].view} aria-label="Back to the first view">←</button>
 		<span class="web__nav" aria-hidden="true">→</span>
-		<button type="button" data-show="home" aria-label="Reload the demo">⟳</button>
-		<span class="web__url">localhost:9000<b data-url>/</b></span>
+		<button type="button" data-show={shortcuts[0].view} aria-label="Reload the demo">⟳</button>
+		<span class="web__url">localhost:9000<b data-url>{shortcuts[0].url ?? '/'}</b></span>
 	</div>
 	<div class="web__screen">
 		<iframe src={src} title="LINEA web app, interactive demo" loading="lazy"></iframe>
+		{extra && <div class="web__extra" data-extra hidden><slot name="extra" /></div>}
 	</div>
 	<div class="web__chips" aria-label="Places to visit">
-		{shortcuts.map(([view, label, why], i) => <button type="button" data-show={view} aria-pressed={i === 0 ? 'true' : 'false'}><code>{label}</code><span>{why}</span></button>)}
+		{shortcuts.map((c, i) => <button type="button" data-show={c.view} data-chip data-url-of={c.url} data-extra-view={c.view === 'extra' ? '' : undefined} aria-pressed={i === 0 ? 'true' : 'false'}><code>{c.label}</code><span>{c.why}</span></button>)}
 	</div>
 </div>
 
 <script>
-	const root = document.querySelector<HTMLElement>('[data-web]');
-	if (root) {
+	for (const root of document.querySelectorAll<HTMLElement>('[data-web]')) {
 		const frame = root.querySelector('iframe')!;
+		const extra = root.querySelector<HTMLElement>('[data-extra]');
+		const address = root.querySelector('[data-url]')!;
 		const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-show]')];
+		const chips = buttons.filter((b) => b.hasAttribute('data-chip'));
+		// in a grouped window a chip stays lit on the views under it (agents, agents:Harvester)
+		const grouped = root.hasAttribute('data-grouped');
+		const press = (view: string) => {
+			const key = grouped ? view.split(':')[0] : view;
+			for (const b of chips) b.setAttribute('aria-pressed', String(b.dataset.show === key));
+			const chip = chips.find((b) => b.dataset.show === key);
+			address.textContent = chip?.dataset.urlOf ?? '/' + (view === 'home' ? '' : view === 'modules' ? 'packages/modules' : view.replace('line:', 'lines/').replace('product:', 'products/').replace(':', '?tab='));
+		};
 		const theme = () => {
 			const dark = document.documentElement.dataset.theme !== 'light';
 			const list = frame.contentDocument?.documentElement.classList;
 			list?.toggle('dark-theme', dark);
 			list?.toggle('light-theme', !dark);
 		};
-		const url = (view: string) => '/' + (view === 'home' ? '' : view === 'modules' ? 'packages/modules' : view.replace('line:', 'lines/').replace('product:', 'products/').replace(':', '?tab='));
-		for (const b of buttons) b.addEventListener('click', () => frame.contentWindow?.postMessage({ show: b.dataset.show }, '*'));
+		for (const b of buttons)
+			b.addEventListener('click', () => {
+				const own = b.hasAttribute('data-extra-view');
+				if (extra) extra.hidden = !own;
+				if (own) press('extra');
+				else frame.contentWindow?.postMessage({ show: b.dataset.show }, '*');
+			});
 		addEventListener('message', (e) => {
 			if (e.source !== frame.contentWindow || !e.data?.demoView) return;
-			root.querySelector('[data-url]')!.textContent = url(e.data.demoView);
-			for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.show === e.data.demoView));
+			// the demo says it is ready while the extra view may be on screen
+			if (extra && !extra.hidden) return;
+			press(e.data.demoView);
 			theme();
 		});
 		frame.addEventListener('load', theme);
@@ -78,6 +98,8 @@ const shortcuts = [
 	.web__screen { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 	/* the app is drawn on a larger screen and scaled down, so its desktop layout fits */
 	.web__screen iframe { position: absolute; top: 0; left: 0; width: 133.34%; height: 133.34%; border: 0; transform: scale(0.75); transform-origin: 0 0; }
+	.web__extra { position: absolute; inset: 0; z-index: 2; display: grid; overflow: auto; background: var(--ln-card); }
+	.web__extra[hidden] { display: none; }
 	.web__chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; border-top: 1px solid var(--ln-border); }
 	.web__chips button { flex: none; display: grid; text-align: left; font: inherit; font-size: 0.76rem; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--ln-border); background: var(--ln-ground); color: var(--ln-muted); cursor: pointer; }
 	.web__chips code { color: var(--ln-primary); }

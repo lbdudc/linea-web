@@ -22,7 +22,7 @@ const walk = async (dir) =>
 	(await Promise.all((await readdir(dir, { withFileTypes: true })).map((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])))).flat();
 
 let files = 0, links = 0;
-for (const file of (await walk('dist')).filter((f) => f.endsWith('.html') && !f.startsWith('dist/app-demo/'))) {
+for (const file of (await walk('dist')).filter((f) => f.endsWith('.html') && !/^dist\/(app|plugin)-demo\//.test(f))) {
 	const html = await readFile(file, 'utf8');
 	const out = html
 		// <a href>, <link href>, <img src>, <script src>, <form action>

@@ -370,3 +370,8 @@ label.uvl__row:hover{background:var(--ln-highlight)}
 }
 .mkt-hero .hero__lead{margin-top:20px}
 .sec__head p a{color:var(--ln-primary);text-decoration:underline;text-underline-offset:3px}
+/* tab panels share one cell, so a section keeps the height of the tallest one whatever is picked */
+.stack{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.stack>*{grid-area:1/1;min-width:0;align-content:start}
+.stack>[hidden]{display:grid!important;visibility:hidden;pointer-events:none}
+.plugweb{--h:clamp(440px,calc(100svh - 230px),760px)}

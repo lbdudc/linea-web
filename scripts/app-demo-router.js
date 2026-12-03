@@ -2,7 +2,7 @@
 const root = document.getElementById('demo');
 const TABS = { Overview: '', Products: 'products', Modules: 'modules', Models: 'models', Configuration: 'models', History: 'history', 'Versions & syncs': 'history', 'CI/CD': 'cicd' };
 const has = (key) => !!document.querySelector(`template[data-view="${key}"]`);
-let current = 'home';
+let current = START;
 
 const toast = (text) => {
 	document.querySelector('.demo-toast')?.remove();
@@ -30,6 +30,9 @@ document.addEventListener('click', (e) => {
 		const href = el.getAttribute('href');
 		if (href && ROUTES[href] && show(ROUTES[href])) return;
 		const label = el.textContent.replace(/[\d·]+$/g, '').replace(/\s+/g, ' ').trim();
+		// places a capture script says this view leads to, by the label clicked
+		const link = Object.entries({ ...LINKS['*'], ...LINKS[current] }).find(([text]) => label === text || label.startsWith(`${text} `));
+		if (link && show(link[1])) return;
 		// tabs and side menu of the line or product on screen
 		const [kind, name] = current.split(':');
 		const tab = Object.keys(TABS).find((t) => label === t || label.startsWith(`${t} `));
@@ -52,4 +55,4 @@ document.addEventListener('change', (e) => {
 	if (e.target.matches('input[type=checkbox]')) toast('Selection changed. In LINEA it is validated against the feature model as you tick. (Demo)');
 });
 addEventListener('message', (e) => e.data?.show && show(e.data.show));
-show('home');
+show(location.hash.slice(1) || START) || show(START);
