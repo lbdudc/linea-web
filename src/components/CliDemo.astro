@@ -1,0 +1,330 @@
+---
+// An interactive copy of the `linea` window, in the browser: nothing runs, the answers are the ones the real CLI printed for the
+// same commands (offline mode, a workspace with one module). Colours are the CLI's own themes: `linea` (dark) and `linea-light`.
+// Used by the landing and by the CLI pages of the docs; it follows the page's light or dark theme.
+---
+<div class="clid not-content" data-clidemo>
+	<div class="clid__bar">
+		<span class="clid__title">linea · ~/my</span>
+		<span class="clid__sim">simulation</span>
+		<span class="clid__themes" role="group" aria-label="Terminal theme (the CLI's: config theme)">
+			{['linea', 'linea-light', 'ember', 'mono'].map((t) => <button type="button" data-swatch={t} title={`config theme ${t}`} aria-label={`Theme ${t}`} aria-pressed="false" />)}
+		</span>
+		<button type="button" class="clid__btn" data-reset>Reset</button>
+	</div>
+	<div class="clid__body">
+	<div class="clid__side" aria-hidden="true" data-side></div>
+	<div class="clid__main">
+	<div class="clid__screen" data-screen tabindex="-1">
+		<div class="clid__welcome">
+			<b class="clid__brand">✻ Welcome to LINEA</b>
+			<p><b>Software product lines</b> <span class="m">build them, check them, ship them: here and on LINEA</span></p>
+			<p class="f">○ offline · this machine only · ~/my</p>
+			<p class="m">Try:</p>
+			<p><span class="clid__brand">  module new auth       </span><span class="m">write a first module</span></p>
+			<p><span class="clid__brand">  spl new shop-line     </span><span class="m">make a product line</span></p>
+			<p><span class="clid__brand">  help                  </span><span class="m">every command</span></p>
+			<p class="f">help · / commands · ? keys · Ctrl+C quit</p>
+		</div>
+		<div data-log role="log" aria-live="polite"></div>
+	</div>
+	<ul class="clid__menu" data-menu hidden></ul>
+	<label class="clid__prompt">
+		<span class="clid__brand" aria-hidden="true">❯</span>
+		<input data-input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a linea command" placeholder="type a command, or press Tab" />
+	</label>
+	<div class="clid__status"><span data-where>not in an SPL</span><span class="f">○ offline · this machine only</span></div>
+	</div>
+	</div>
+	<div class="clid__chips" data-chips aria-label="Suggested commands"></div>
+</div>
+
+<script>
+	type Entry = { why: string; out: string; to?: string };
+
+	const HELP = `Commands:
+  Shortcuts        get · status · push · open · view · check · generate · cd
+  SPLs             spl list|new|show|delete|add|remove|update|graph|check|open|get|push|status
+  Products         product new|list|show|rename|delete|…
+  Feature model    fm show|analyze
+  Modules          module|metamodel list|show|new|delete|check|publish|graph|open|get
+  Account          login · logout · whoami · mode · config
+  More             doctor · init · registry · admin
+  Session          help · keys · clear · exit
+
+help <command> explains one · <command> --help too · Tab completes · ? lists the keys`;
+
+	// what is typed -> what the CLI answers
+	const COMMANDS: Record<string, Entry> = {
+		'module new auth': {
+			why: 'write a module',
+			out: `✓ Created module auth (v0.1.0) at ~/my/modules/auth.
+  Edit it (open auth), check it (check auth), see what it needs (module graph auth), use it from an SPL (spl add auth), publish it (module publish auth --to <group or owner>).`,
+		},
+		'check auth': { why: 'is the module sound?', out: `✓ module auth v0.1.0 checks out.\n  brings in 1 module(s) and 0 metamodel(s)` },
+		'spl new shop-line --kind modular --modules auth': {
+			why: 'a line made of that module',
+			to: 'shop-line',
+			out: `○ offline · this machine only
+✓ Created shop-line at ~/my/shop-line. Next: spl add <module>, product new <name>
+✓ auth added. The SPL now uses 1 module(s) and 2 metamodel(s); the lockfile is up to date.
+Offline: it is only on this machine. After \`mode server\` (and login), push uploads it to LINEA.`,
+		},
+		'cd shop-line': { why: 'move into the line', to: 'shop-line', out: '' },
+		check: { why: 'do the modules fit?', out: `✓ The modules fit together.\n  1 module(s), 2 metamodel(s); products need a model of: featuremodel, featureselection` },
+		'fm show': { why: 'the feature model', out: `features\n■ ShopLine\n└─ ● Auth` },
+		'spl graph': {
+			why: 'what it is made of, drawn',
+			out: `┌─────────────┐     ┌───────────────────────┐    ┌─────────────────┐
+│ ■ shop-line │──┬─▸│ ● auth v0.1.0 ^0.1.0  │ ┌─▸│ ○ common v1.1.0 │
+└─────────────┘  │  └───────────────────────┘ │  └─────────────────┘
+                 │                            │
+                 │  ┌───────────────────────┐ │
+                 └─▸│ ○ featuremodel v1.0.0 │─┘
+                    └───────────────────────┘`,
+		},
+		'product new shop': {
+			why: 'a product of the line',
+			out: `○ offline · this machine only
+✓ Created shop at ~/my/shop-line/shop. Starting models: .linea/models/featureselection.featureselection: edit them and check shop. Next: generate shop`,
+		},
+		'check shop': { why: 'does the product fit?', out: `✓ The models of shop are valid and fit its SPL.\n  Needs a model of: featureselection (has a model)` },
+		'generate shop': { why: 'derive its code', out: `✓ Generated shop (v0.0.1) into ~/my/shop-line/shop. Next: look at what changed, then push.` },
+		status: { why: 'what is waiting to be sent', out: `shop-line is only on this machine: it is not a git copy of anything yet. push uploads it to LINEA.` },
+		'view spl.json': {
+			why: 'a file, highlighted',
+			out: `{
+  "name": "shop-line",
+  "version": "1.0.0",
+  "kind": "modular",
+  "metamodels": {
+    "file:metamodels/featuremodel": "^1.0.0"
+  },
+  "modules": {
+    "file:modules/auth": "^0.1.0"
+  }
+}`,
+		},
+		'config server http://localhost:9000': { why: 'point at your LINEA', out: `✓ Server: http://localhost:9000. Signed out; mode is server. login [remote] to sign in.` },
+		help: { why: 'every command', out: HELP },
+	};
+	// commands that only make sense inside the line
+	const INSIDE = new Set(['check', 'fm show', 'spl graph', 'product new shop', 'check shop', 'generate shop', 'status', 'view spl.json']);
+	const TOUR = ['module new auth', 'spl new shop-line --kind modular --modules auth', 'check', 'fm show', 'product new shop', 'check shop', 'generate shop', 'spl graph'];
+
+	const tone = (line: string) => (line.startsWith('✓') ? 'ok' : line.startsWith('✗') ? 'bad' : line.startsWith('!') ? 'warn' : /^(○|Offline)/.test(line) ? 'm' : '');
+	const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+		const e = document.createElement(tag);
+		if (cls) e.className = cls;
+		if (text) e.textContent = text;
+		return e;
+	};
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-clidemo]')) {
+		const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+		const screen = $('[data-screen]'), log = $('[data-log]'), input = $<HTMLInputElement>('[data-input]');
+		const menu = $('[data-menu]'), chips = $('[data-chips]'), where = $('[data-where]'), side = $('[data-side]');
+		const done = new Set<string>();
+		const history: string[] = [];
+		let inLine = false, at = 0, picked = 0;
+
+		// the side panel of the window: what the workspace has, as far as the session has made it
+		const renderSide = () => {
+			const group = (title: string, names: [string, boolean][]) => [
+				el('div', 'f', `▾ ${title} (${names.length})`),
+				...(names.length ? names.map(([n, on]) => el('div', on ? 'is-current' : 'warn', `${on ? '▸' : '●'} ${n}`)) : [el('div', 'f', '  none here yet')]),
+			];
+			const line = done.has('spl new shop-line --kind modular --modules auth');
+			side.replaceChildren(
+				...group('SPLs', line ? [['shop-line', inLine]] : []),
+				...(inLine && done.has('product new shop') ? [el('div', 'warn', '  ● shop')] : []),
+				...group('Modules', done.has('module new auth') || line ? [['auth', false]] : []),
+				...group('Metamodels', [['common', false], ['featuremodel', false]]),
+				el('div', 'f clid__legend', '● here only'),
+			);
+		};
+
+		const available = () => Object.keys(COMMANDS).filter((c) => (inLine ? c !== 'cd shop-line' : !INSIDE.has(c) && (c !== 'cd shop-line' || done.has('spl new shop-line --kind modular --modules auth'))));
+		const matches = () => {
+			const q = input.value.trim().replace(/^\//, '');
+			return q ? available().filter((c) => c.startsWith(q) && c !== q) : [];
+		};
+
+		const renderChips = () => {
+			const next = TOUR.find((c) => !done.has(c) && available().includes(c));
+			const rest = available().filter((c) => c !== next && !done.has(c));
+			const list = [...(next ? [next] : []), ...rest].slice(0, 4);
+			renderSide();
+			chips.replaceChildren(
+				...list.map((c) => {
+					const b = el('button', c === next ? 'clid__chip is-next' : 'clid__chip');
+					b.type = 'button';
+					b.append(el('code', '', c), el('span', '', COMMANDS[c].why));
+					b.addEventListener('click', () => exec(c));
+					return b;
+				}),
+			);
+		};
+
+		const renderMenu = () => {
+			const list = matches().slice(0, 5);
+			picked = Math.min(picked, Math.max(0, list.length - 1));
+			menu.hidden = !list.length;
+			menu.replaceChildren(
+				...list.map((c, i) => {
+					const li = el('li', i === picked ? 'is-on' : '');
+					li.append(el('code', '', c), el('span', '', COMMANDS[c].why));
+					li.addEventListener('pointerdown', (ev) => { ev.preventDefault(); input.value = c; renderMenu(); input.focus(); });
+					return li;
+				}),
+			);
+		};
+
+		const print = (text: string) => {
+			const block = el('div', 'clid__out');
+			for (const line of text.split('\n')) block.append(el('div', tone(line), line || ' '));
+			log.append(block);
+		};
+
+		const exec = (raw: string) => {
+			const cmd = raw.trim().replace(/^\//, '').replace(/^linea\s+/, '').replace(/\s+/g, ' ');
+			input.value = '';
+			renderMenu();
+			if (!cmd) return;
+			history.push(cmd);
+			at = history.length;
+			if (cmd === 'clear') { log.replaceChildren(); return; }
+			const quote = el('div', 'clid__in');
+			quote.append(el('span', 'clid__brand', '❯ '), el('span', '', cmd));
+			log.append(quote);
+			const entry = COMMANDS[cmd];
+			if (entry && !available().includes(cmd) && cmd !== 'cd shop-line') {
+				print(INSIDE.has(cmd) ? '! Not inside an SPL yet. Run spl new shop-line --kind modular --modules auth first.' : `✗ ${cmd}: not here.`);
+			} else if (entry) {
+				if (entry.to) { inLine = true; where.textContent = `${entry.to} ⎇ main`; where.className = 'clid__brand'; }
+				if (entry.out) print(entry.out);
+				done.add(cmd);
+			} else if (cmd === 'cd ..' || cmd === 'cd') {
+				inLine = false; where.textContent = 'not in an SPL'; where.className = '';
+			} else {
+				print(`· This page only replays a few commands. Pick one below, or install the CLI to run "${cmd}".`);
+			}
+			// show the command at the top of the screen when its answer is long
+			screen.scrollTop = Math.min(screen.scrollHeight, quote.offsetTop - 8);
+			renderChips();
+		};
+
+		const reset = () => {
+			log.replaceChildren(); done.clear(); inLine = false; input.value = '';
+			where.textContent = 'not in an SPL'; where.className = '';
+			screen.scrollTop = 0;
+			renderMenu(); renderChips();
+		};
+
+		// the terminal follows the page's theme until one of the CLI's themes is picked
+		const swatches = [...root.querySelectorAll<HTMLButtonElement>('[data-swatch]')];
+		const mark = () => {
+			const on = root.dataset.theme ?? (document.documentElement.dataset.theme === 'light' ? 'linea-light' : 'linea');
+			for (const b of swatches) b.setAttribute('aria-pressed', String(b.dataset.swatch === on));
+		};
+		for (const b of swatches) b.addEventListener('click', () => { root.dataset.theme = b.dataset.swatch!; mark(); });
+		new MutationObserver(() => { delete root.dataset.theme; mark(); }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+		mark();
+		$('[data-reset]').addEventListener('click', reset);
+		screen.addEventListener('click', () => { if (!getSelection()?.toString()) input.focus({ preventScroll: true }); });
+		input.addEventListener('input', () => { picked = 0; renderMenu(); });
+		input.addEventListener('blur', () => { menu.hidden = true; });
+		input.addEventListener('keydown', (e) => {
+			const list = matches().slice(0, 5);
+			// Tab completes; with nothing to complete it leaves the box, so the keyboard is never trapped
+			if (e.key === 'Tab' && !e.shiftKey && (list.length || (!input.value && chips.firstElementChild))) {
+				e.preventDefault();
+				input.value = list[picked] ?? chips.querySelector('code')!.textContent!;
+				renderMenu();
+			} else if (e.key === 'Enter') {
+				e.preventDefault();
+				exec(COMMANDS[input.value.trim()] || !list.length ? input.value : list[picked]);
+			} else if (e.key === 'Escape') {
+				input.value = ''; renderMenu();
+			} else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+				e.preventDefault();
+				const d = e.key === 'ArrowUp' ? -1 : 1;
+				if (!menu.hidden && list.length) { picked = (picked + d + list.length) % list.length; renderMenu(); }
+				else { at = Math.max(0, Math.min(history.length, at + d)); input.value = history[at] ?? ''; }
+			}
+		});
+		renderChips();
+	}
+</script>
+
+<style is:global>
+	/* the CLI's themes (packages/cli/src/ui/themes.ts): `linea` and `linea-light` */
+	.clid {
+		--t-bg: #0f172a; --t-bar: #111c33; --t-fg: #f1f5f9; --t-muted: #94a3b8; --t-faint: #7d90a8; --t-brand: #60a5fa;
+		--t-ok: #4ade80; --t-bad: #f87171; --t-warn: #f59e0b; --t-border: #334155; --t-quote: #1e293b;
+		border: 1px solid var(--t-border); border-radius: 4px; overflow: hidden; background: var(--t-bg); color: var(--t-fg);
+		font-family: var(--ln-mono, ui-monospace, monospace); font-size: 0.82rem; line-height: 1.55; text-align: left;
+		box-shadow: 0 24px 60px -34px rgba(15, 23, 42, 0.65);
+	}
+	:root[data-theme='light'] .clid:not([data-theme]), .clid[data-theme='linea-light'] {
+		--t-bg: #ffffff; --t-bar: #f1f5f9; --t-fg: #1e293b; --t-muted: #475569; --t-faint: #5d6b7f; --t-brand: #222261;
+		--t-ok: #15803d; --t-bad: #b91c1c; --t-warn: #b45309; --t-border: #cbd5e1; --t-quote: #e2e8f0;
+	}
+	.clid[data-theme='linea'] { --t-bg: #0f172a; --t-bar: #111c33; --t-fg: #f1f5f9; --t-muted: #94a3b8; --t-faint: #7d90a8; --t-brand: #60a5fa; --t-ok: #4ade80; --t-bad: #f87171; --t-warn: #f59e0b; --t-border: #334155; --t-quote: #1e293b; }
+	.clid[data-theme='ember'] { --t-bg: #1c1c1c; --t-bar: #232323; --t-fg: #e6e6e6; --t-muted: #9a9a9a; --t-faint: #808080; --t-brand: #d97757; --t-ok: #5fcf80; --t-bad: #f0605d; --t-warn: #e5c07b; --t-border: #555555; --t-quote: #2b2b2b; }
+	.clid[data-theme='mono'] { --t-bg: #161616; --t-bar: #1f1f1f; --t-fg: #e8e8e8; --t-muted: #a8a8a8; --t-faint: #808080; --t-brand: #ffffff; --t-ok: #d0d0d0; --t-bad: #ff6b6b; --t-warn: #d0d0d0; --t-border: #4a4a4a; --t-quote: #2a2a2a; }
+	.clid__themes { display: inline-flex; gap: 5px; }
+	.clid__themes button { width: 16px; height: 16px; padding: 0; border: 1px solid var(--t-border); border-radius: 3px; cursor: pointer; }
+	.clid__themes [data-swatch='linea'] { background: linear-gradient(135deg, #0f172a 50%, #60a5fa 50%); }
+	.clid__themes [data-swatch='linea-light'] { background: linear-gradient(135deg, #ffffff 50%, #222261 50%); }
+	.clid__themes [data-swatch='ember'] { background: linear-gradient(135deg, #1c1c1c 50%, #d97757 50%); }
+	.clid__themes [data-swatch='mono'] { background: linear-gradient(135deg, #161616 50%, #ffffff 50%); }
+	.clid__themes [aria-pressed='true'] { outline: 2px solid var(--t-brand); outline-offset: 1px; }
+	.clid__body { display: grid; grid-template-columns: 190px minmax(0, 1fr); }
+	.clid__side { border-right: 1px solid var(--t-border); padding: 14px 12px; white-space: pre; overflow: hidden; display: flex; flex-direction: column; }
+	.clid .clid__side > div { margin: 0; }
+	.clid__side .is-current { color: var(--t-brand); background: var(--t-quote); font-weight: 600; }
+	.clid .clid__legend { margin-top: auto; }
+	.clid__main { display: flex; flex-direction: column; min-width: 0; }
+	.clid :is(p, ul, li) { margin: 0; padding: 0; list-style: none; }
+	.clid b { font-weight: 600; }
+	.clid .m { color: var(--t-muted); }
+	.clid .f { color: var(--t-faint); }
+	.clid .ok { color: var(--t-ok); }
+	.clid .bad { color: var(--t-bad); }
+	.clid .warn { color: var(--t-warn); }
+	.clid__brand { color: var(--t-brand); }
+	.clid__bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--t-bar); border-bottom: 1px solid var(--t-border); }
+	.clid__dots { display: inline-flex; gap: 6px; }
+	.clid__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--t-border); }
+	.clid__title { color: var(--t-muted); }
+	.clid__bar > .clid__themes { margin-left: 0; }
+	.clid__sim { color: var(--t-faint); font-size: 0.72rem; margin-right: auto; }
+	.clid__btn { font: inherit; font-size: 0.76rem; color: var(--t-fg); background: transparent; border: 1px solid var(--t-border); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+	.clid__btn:hover { border-color: var(--t-brand); }
+	.clid__screen { position: relative; height: 400px; overflow: auto; padding: 14px; overscroll-behavior: contain; }
+	.clid__welcome { border: 1px solid var(--t-brand); border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; white-space: pre-wrap; }
+	.clid__in { background: var(--t-quote); padding: 2px 8px; margin-bottom: 8px; white-space: pre-wrap; }
+	.clid__out { padding-left: 18px; margin-bottom: 12px; position: relative; overflow-x: auto; }
+	.clid__out::before { content: '⎿'; position: absolute; left: 4px; color: var(--t-faint); }
+	.clid__out > div { white-space: pre-wrap; margin: 0; }
+	/* drawings keep their columns */
+	.clid__out:has(> div:first-child:is(:not(.ok, .bad, .warn))) > div { white-space: pre; }
+	.clid__menu { border-top: 1px solid var(--t-border); }
+	.clid .clid__menu li { display: flex; gap: 14px; padding: 2px 14px; cursor: pointer; margin: 0; white-space: nowrap; overflow: hidden; }
+	.clid__menu li span, .clid__chip span { color: var(--t-muted); }
+	.clid__menu li.is-on { background: var(--t-quote); }
+	.clid :is(code) { font: inherit; background: none; color: var(--t-brand); padding: 0; }
+	.clid__prompt { display: flex; gap: 8px; align-items: center; margin: 0 10px; padding: 6px 10px; border: 1px solid var(--t-border); border-radius: 8px; }
+	.clid__prompt:focus-within { border-color: var(--t-brand); }
+	.clid__prompt input { flex: 1; min-width: 0; font: inherit; color: var(--t-fg); background: transparent; border: 0; outline: 0; margin: 0; padding: 0; }
+	.clid__prompt input::placeholder { color: var(--t-faint); }
+	.clid__status { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; padding: 4px 14px; color: var(--t-faint); font-size: 0.75rem; }
+	.clid__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--t-border); background: var(--t-bar); min-height: 52px; }
+	.clid__chip { display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; font: inherit; font-size: 0.76rem; text-align: left; background: var(--t-bg); color: var(--t-fg); border: 1px solid var(--t-border); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+	.clid__chip code { overflow-wrap: anywhere; }
+	.clid__chip:hover, .clid__chip.is-next { border-color: var(--t-brand); }
+	.clid__chip.is-next { box-shadow: 0 0 0 1px var(--t-brand); }
+	.clid button:focus-visible { outline: 2px solid var(--t-brand); outline-offset: 2px; }
+	@media (max-width: 600px) { .clid { font-size: 0.74rem; } .clid__sim { display: none; } .clid__title { margin-right: auto; } .clid__body { grid-template-columns: minmax(0, 1fr); } .clid__side { display: none; } }
+</style>

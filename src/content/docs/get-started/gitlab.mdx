@@ -1,0 +1,70 @@
+---
+title: Use GitLab
+description: Run LINEA on your machine with your lines and products in GitLab.
+sidebar:
+  order: 3
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Start from a working [Quickstart](/get-started/quickstart/). All paths below are relative to the cloned `linea` folder. It takes about ten minutes.
+
+<Steps>
+
+1. **Create an OAuth application.** On GitLab: **User settings → Applications → Add new application**. Redirect URI `http://localhost:9000/login`, **Confidential** checked, scope **`api`**. Copy the Application ID and the Secret.
+
+2. **Save the secrets** in `apps/server/.env.local` (not tracked by git):
+
+   ```ini
+   GITLAB_HOSTNAME=https://gitlab.com        # or your own GitLab, no trailing slash
+   GITLAB_CLIENT_ID=<Application ID>
+   GITLAB_SECRET_ID=<Secret>
+   ```
+
+3. **Name the administrator** in `deploy/.env`: your GitLab username.
+
+   ```ini
+   ADMIN_USERS=<your username>
+   LINEA_CONFIG_DIR=./my-config
+   ```
+
+4. **Choose the host** in a new file, `deploy/my-config/linea.config.yml`:
+
+   ```yaml
+   gitHosts:
+     primary: gitlab
+     gitlab:
+       url: ${GITLAB_HOSTNAME}
+       clientId: ${GITLAB_CLIENT_ID}
+       clientSecret: ${GITLAB_SECRET_ID}
+   ```
+
+5. **Restart** and sign in with the **GitLab** button at [http://localhost:9000](http://localhost:9000).
+
+   ```bash
+   cd deploy
+   docker compose up -d --force-recreate server
+   ```
+
+</Steps>
+
+## Publish the metamodels (once)
+
+Lines are made with metamodels that LINEA reads from GitLab. The server image carries them; publish them from `deploy/`:
+
+```bash
+docker compose exec -e GITLAB_URL=https://gitlab.com -e GITLAB_TOKEN=<token with api scope> server \
+  node scripts/publish-registry.mjs --group <existing group> \
+  --dir /srv/registry --registry gitlab:<group>/index
+```
+
+Then add to `deploy/.env` and run `docker compose up -d`:
+
+```ini
+LINEA_REGISTRY=gitlab:<group>/index
+LINEA_FEATURE_METAMODEL=gitlab:<group>/metamodels/featuremodel
+```
+
+<Aside type="note">
+For a server other people reach, replace `http://localhost:9000` by its public address, both in the application and in `REDIRECT_URI`. Permissions, webhooks and troubleshooting: [Connect GitLab in detail](/configure/gitlab-oauth/).
+</Aside>

@@ -20,6 +20,8 @@ A plugin can provide server routes (`/api/plugins/<id>/…`), pages and menu ent
 | `analytics-plugin` | Feature model analysis with flamapy: satisfiability, dead features, false optionals and number of configurations. Adds a strip of figures and an analysis panel to the editor. | Routes and interface in LINEA, plus a Python service (FastAPI and flamapy) in its own container. |
 | `agents-plugin` | AI agents, reachable as pages under the **Agents** tab. Users sign in to LINEA only, which forwards calls to the agents service on their behalf. | Pages and a proxy in LINEA, and its service (the `agents-plugin/service` folder, with its own database, no web, deployed apart; it reaches repositories through LINEA's API, whatever the git host). |
 | `spl-code-editor` | The **Code** tab of simple SPLs: file editor, feature to code annotations and a trial derivation without making a product. | Routes and interface in LINEA. |
+| `module-code-editor` | The code of a module in the browser, with its code insertion points. | Routes and interface in LINEA. |
+| `mcp-plugin` | MCP server to use a line from an AI client (Claude, Cursor...). | A service of its own. |
 
 ## Installation and configuration
 
@@ -57,14 +59,7 @@ If the plugin is on and its service does not answer, the card says so with the r
 
 The **Logs** button opens a dialog with the containers (state, health, ports) and what they have said: pick one container or all, the last 100 to 2000 lines, follow them live, copy them. Secrets of the plugin's settings and terminal colour codes are removed from what it shows. If the service does not start, the plugin stays enabled and the card says why. Only administrators see any of this.
 
-This needs the Docker CLI where LINEA's **server** runs, which is the case when you run LINEA from a checkout. Inside LINEA's Docker image the plugin folders do not carry their `service/`, so there the services are started by hand, with the compose file each plugin ships for it:
-
-```bash
-cd linea/deploy
-docker compose -f docker-compose.yml -f ../../linea-plugins/analytics-plugin/linea.compose.yml up -d --build
-```
-
-Without it LINEA runs normally, but the plugins that need a service show as unavailable. `LINEA_PLUGINS_SRC` says where the plugins are checked out when it is not `../../linea-plugins`.
+A LINEA run from a checkout uses its own Docker CLI. In Docker, the server has none: the **plugin runner** does it. See [Turn on plugins](/get-started/plugins/) to enable it. Without it LINEA runs normally, but plugins that need a service show as unavailable.
 
 ## Structure of a plugin
 

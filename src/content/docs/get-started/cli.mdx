@@ -1,0 +1,69 @@
+---
+title: CLI in five minutes
+description: Install the linea command, try it with no server at all, then connect it to your LINEA.
+sidebar:
+  order: 4
+---
+
+import CliDemo from '../../../components/CliDemo.astro';
+import { Steps } from '@astrojs/starlight/components';
+
+Try it here first. Click a suggestion or type (Tab completes).
+
+<CliDemo />
+
+## Install
+
+You need [Bun](https://bun.sh) and `git`.
+
+```bash
+bun add -g @lbdudc/linea-cli
+linea                          # opens the window; `linea help` lists the commands
+```
+
+## With no server (offline)
+
+This is the session above, on your machine.
+
+<Steps>
+
+1. Get the metamodels and make a workspace.
+
+   ```bash
+   git clone --depth 1 https://github.com/lbdudc/linea-metamodels
+   linea mode offline
+   LINEA_METAMODELS_DIR=$PWD/linea-metamodels/metamodels linea init ~/my
+   linea config workspace ~/my
+   cd ~/my
+   ```
+
+2. Make a module and a line.
+
+   ```bash
+   linea module new auth
+   linea spl new shop-line --kind modular --modules auth
+   cd shop-line
+   ```
+
+3. Make a product and generate it.
+
+   ```bash
+   linea product new shop
+   linea check shop
+   linea generate shop
+   ```
+
+</Steps>
+
+## With your LINEA
+
+For the [Quickstart](/get-started/quickstart/) instance:
+
+```bash
+linea config server http://localhost:9000
+linea login local --username admin --password <password or file>
+linea spl list                 # here and on LINEA
+linea get <line>               # the line and its products as git clones
+```
+
+With GitHub or GitLab use `linea login github` or `linea login gitlab`. Next: [everyday use of the command line](/guides/cli/).

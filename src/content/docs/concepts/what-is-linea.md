@@ -61,18 +61,7 @@ Each capability of LINEA belongs to exactly one of the following three categorie
 
 ## Project components
 
-| Repository | Role |
-|---|---|
-| `linea` | The application: server (Node.js/Express with MongoDB) and web client (Vue). |
-| `linea-core` | The engine library, with no network or process access: module resolution, feature model composition, product derivation. |
-| `linea-git` | Library for accessing git servers (local, GitLab, GitHub). |
-| `bango` | Metamodel and model engine (Langium grammars) and their editors. |
-| `linea-cli` | Command line interface. |
-| `linea-mcp` | MCP server for using LINEA from AI assistants. |
-| `linea-ci` | Verification commands for SPLs and products (see [CI/CD](/internals/ci-cd/)). |
-| `plugins` | `analytics-plugin` and `agents-plugin`. |
-| `metamodels`, `modules` | Sample registry of publishable metamodels and modules. |
-| `linea-agents` | AI agents service, deployed independently. |
+See [the LINEA ecosystem](/concepts/ecosystem/).
 
 ## Data storage
 

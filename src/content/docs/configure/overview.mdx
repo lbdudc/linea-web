@@ -21,7 +21,7 @@ flowchart TB
 
 <CardGrid>
 	<Card title="Environment variables" icon="seti:config">
-		**Secrets and per-machine values.** The JWT key, OAuth client secrets, ports, URLs. Set in `server/.env` or the Compose `environment:` block. Read at server start.
+		**Secrets and per-machine values.** The JWT key, OAuth client secrets, ports, URLs. Set in `apps/server/.env.local`, `deploy/.env` or the Compose `environment:` block. Read at server start.
 	</Card>
 	<Card title="linea.config.yml" icon="document">
 		**What this deployment is made of.** Its git hosts, its plugins and how the instance behaves. Safe to keep in git because secrets stay in the environment as `${VARIABLE}`. Anything it declares is locked in the interface.
@@ -76,7 +76,7 @@ ADMIN_USERS=admin
 LINEA_ADMIN_PASSWORD=choose-a-long-password
 ```
 
-```ini title="server/.env"
+```ini title="apps/server/.env.local"
 JWT_SIGN_KEY=<output of: openssl rand -hex 32>
 ```
 
@@ -85,7 +85,7 @@ No `linea.config.yml` is needed: with nothing configured, repositories stay on t
 </TabItem>
 <TabItem label="Team (GitLab)">
 
-```ini title="server/.env"
+```ini title="apps/server/.env.local"
 JWT_SIGN_KEY=<output of: openssl rand -hex 32>
 GITLAB_HOSTNAME=https://gitlab.example.com
 GITLAB_CLIENT_ID=<Application ID>

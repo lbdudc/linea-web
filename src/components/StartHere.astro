@@ -1,0 +1,98 @@
+---
+// The ways to try LINEA for the first time, one tab each. The full steps are in the docs page each tab links to.
+const paths = [
+	{
+		id: 'local', label: 'On my machine', href: '/get-started/quickstart/',
+		text: 'Docker is all you need. The script starts LINEA and prints the admin password.',
+		code: 'git clone --depth 1 https://github.com/lbdudc/linea && linea/deploy/install.sh',
+		then: 'Open http://localhost:9000 and sign in as admin.',
+	},
+	{
+		id: 'github', label: 'With GitHub', href: '/get-started/github/',
+		text: 'Create an OAuth App with callback http://localhost:9000/login, then give LINEA its keys.',
+		code: '# linea/apps/server/.env.local\nGITHUB_CLIENT_ID=<Client ID>\nGITHUB_CLIENT_SECRET=<Client secret>',
+		then: 'Choose GitHub in linea.config.yml and publish the metamodels once.',
+	},
+	{
+		id: 'gitlab', label: 'With GitLab', href: '/get-started/gitlab/',
+		text: 'Create an application with scope api and redirect URI http://localhost:9000/login.',
+		code: '# linea/apps/server/.env.local\nGITLAB_HOSTNAME=https://gitlab.com\nGITLAB_CLIENT_ID=<Application ID>\nGITLAB_SECRET_ID=<Secret>',
+		then: 'Choose GitLab in linea.config.yml and publish the metamodels once.',
+	},
+	{
+		id: 'examples', label: 'With the examples', href: '/get-started/examples/',
+		text: 'Load a calculator line, its modules and products into a new LINEA.',
+		code: 'git clone https://github.com/lbdudc/linea\ngit clone https://github.com/lbdudc/linea-examples\ncd linea/deploy && cp .env.example .env   # change the two secrets\nEXAMPLES_DIR=$(cd ../../linea-examples && pwd) \\\n  docker compose -f docker-compose.yml -f ../../linea-examples/docker-compose.linea.yml up -d',
+		then: 'Open Lines, pick a calculator and generate its product.',
+	},
+	{
+		id: 'plugins', label: 'With plugins', href: '/get-started/plugins/',
+		text: 'Plugins are already in the images. Those with a service also need the plugin runner.',
+		code: '# linea/deploy/.env\nCOMPOSE_PROFILES=plugins\nLINEA_PLUGINS_HOST_DIR=/absolute/path/to/linea-plugins\nPLUGIN_RUNNER_KEY=<openssl rand -hex 32>\nLINEA_PLUGIN_RUNNER_URL=http://plugin-runner:7070',
+		then: 'Run docker compose up -d, then switch them on in the Plugins view.',
+	},
+	{
+		id: 'cli', label: 'Only the CLI', href: '/get-started/cli/',
+		text: 'No server: create, check and generate on your machine. Needs Bun and git.',
+		code: 'bun add -g @lbdudc/linea-cli\nlinea',
+		then: 'Follow the five-minute walkthrough.',
+	},
+];
+---
+<div class="start" data-start>
+	<div class="start__tabs" role="tablist" aria-label="Ways to start">
+		{paths.map((p, i) => <button type="button" role="tab" id={`start-tab-${p.id}`} aria-controls={`start-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{p.label}</button>)}
+	</div>
+	{paths.map((p, i) => (
+		<div class="start__panel" role="tabpanel" id={`start-${p.id}`} aria-labelledby={`start-tab-${p.id}`} hidden={i !== 0}>
+			<p>{p.text}</p>
+			<div class="start__code">
+				<pre><code>{p.code}</code></pre>
+				<button type="button" data-copy>Copy</button>
+			</div>
+			<p>{p.then} <a href={p.href}>Full steps →</a></p>
+		</div>
+	))}
+</div>
+
+<script>
+	for (const root of document.querySelectorAll('[data-start]')) {
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+		const select = (tab: HTMLButtonElement) => {
+			for (const t of tabs) {
+				const on = t === tab;
+				t.setAttribute('aria-selected', String(on));
+				t.tabIndex = on ? 0 : -1;
+				document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+			}
+		};
+		tabs.forEach((t, i) => {
+			t.addEventListener('click', () => select(t));
+			t.addEventListener('keydown', (e) => {
+				const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+				if (!d) return;
+				const next = tabs[(i + d + tabs.length) % tabs.length];
+				select(next);
+				next.focus();
+			});
+		});
+		for (const b of root.querySelectorAll<HTMLButtonElement>('[data-copy]'))
+			b.addEventListener('click', async () => {
+				await navigator.clipboard.writeText(b.parentElement!.querySelector('code')!.textContent!);
+				b.textContent = 'Copied';
+				setTimeout(() => (b.textContent = 'Copy'), 1500);
+			});
+	}
+</script>
+
+<style>
+	.start__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+	.start__tabs button { font: inherit; font-size: 0.92rem; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--ln-border); background: transparent; color: var(--ln-body); cursor: pointer; }
+	.start__tabs button[aria-selected='true'] { background: var(--ln-button); border-color: var(--ln-button); color: var(--ln-button-text); }
+	.start__panel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+	.start__panel p { color: var(--ln-body); }
+	.start__panel a { color: var(--ln-primary); white-space: nowrap; }
+	.start__code { position: relative; border: 1px solid var(--ln-border); border-radius: 12px; background: var(--ln-ground); min-width: 0; }
+	.start__code pre { margin: 0; padding: 18px 84px 18px 18px; overflow-x: auto; font-family: var(--ln-mono); font-size: 0.88rem; line-height: 1.8; color: var(--ln-text); }
+	.start__code button { position: absolute; top: 10px; right: 10px; font: inherit; font-size: 0.78rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--ln-border); background: var(--ln-card); color: var(--ln-body); cursor: pointer; }
+</style>
