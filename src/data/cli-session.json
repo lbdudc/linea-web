@@ -1,0 +1,287 @@
+{
+ "groups": {
+  "Lines": [
+   "spl new shop-line --kind modular --modules auth",
+   "cd shop-line",
+   "check",
+   "fm show",
+   "spl add maps",
+   "spl show",
+   "spl graph",
+   "spl update",
+   "fm analyze",
+   "spl remove maps",
+   "spl new blog --kind plain",
+   "spl new survey-kit --kind project",
+   "spl list",
+   "status",
+   "view spl.json"
+  ],
+  "Products": [
+   "product new shop",
+   "check shop",
+   "generate shop",
+   "product new market",
+   "product list",
+   "product show shop",
+   "product features shop",
+   "product rename market bazaar"
+  ],
+  "Modules": [
+   "module new auth",
+   "module check auth",
+   "module new maps",
+   "module list",
+   "module show auth",
+   "module graph auth",
+   "metamodel list",
+   "metamodel new survey",
+   "metamodel check survey"
+  ],
+  "Setup": [
+   "doctor",
+   "init",
+   "mode",
+   "config",
+   "config server http://localhost:9000",
+   "whoami",
+   "keys"
+  ],
+  "Server": [
+   "login",
+   "remote",
+   "product changes shop",
+   "product pipeline shop",
+   "admin namespaces"
+  ],
+  "Help": [
+   "help",
+   "help spl",
+   "help spl new",
+   "help product",
+   "help module"
+  ]
+ },
+ "commands": {
+  "spl new shop-line --kind modular --modules auth": {
+   "why": "a line made of that module",
+   "out": "✓ Created shop-line at ~/my/shop-line. Next: spl add <module>, product new <name>\n✓ auth added. The SPL now uses 1 module(s) and 2 metamodel(s); the lockfile is up to date.\nOffline: it is only on this machine. After `mode server` (and login), push uploads it to LINEA.\n○ offline · this machine only",
+   "to": "shop-line"
+  },
+  "cd shop-line": {
+   "why": "move into the line",
+   "out": "",
+   "to": "shop-line"
+  },
+  "check": {
+   "why": "do the modules fit?",
+   "out": "✓ The modules fit together.\n  1 module(s), 2 metamodel(s); products need a model of: featuremodel, featureselection",
+   "inside": true
+  },
+  "fm show": {
+   "why": "the feature model",
+   "out": "features\n■ ShopLine\n└─ ● Auth",
+   "inside": true
+  },
+  "spl add maps": {
+   "why": "add a module",
+   "out": "✓ maps added. The SPL now uses 2 module(s) and 2 metamodel(s); the lockfile is up to date.",
+   "inside": true
+  },
+  "spl show": {
+   "why": "what the line is made of",
+   "out": "SPL: shop-line (made of modules)\n  Folder:   ~/my/shop-line\n  Model:    UVL  (~/my/shop-line/.linea/composed-model.uvl)\n  Products: (none)\n  LINEA:    not there yet (push uploads it)\n\nDirect modules:\n  auth  ^0.1.0\n  maps  ^0.1.0\n\nResolved (dependencies first):\n  module     auth  v0.1.0  ← spl\n  module     maps  v0.1.0  ← spl\n  metamodel  common  v1.1.0  ← metamodels/featuremodel@1.1.6\n  metamodel  featuremodel  v1.1.6  ← spl\n\nGraph:\n┌─────────────┐      ┌───────────────────────┐    ┌─────────────────┐\n│ ■ shop-line │──┬┬─▸│ ● auth v0.1.0 ^0.1.0  │ ┌─▸│ ○ common v1.1.0 │\n└─────────────┘  ││  └───────────────────────┘ │  └─────────────────┘\n                 ││                            │\n                 ││  ┌───────────────────────┐ │\n                 └┼─▸│ ● maps v0.1.0 ^0.1.0  │ │\n                  │  └───────────────────────┘ │\n                  │                            │\n                  │  ┌───────────────────────┐ │\n                  └─▸│ ○ featuremodel v1.1.6 │─┘\n                     └───────────────────────┘",
+   "inside": true
+  },
+  "spl graph": {
+   "why": "its dependencies, drawn",
+   "out": "┌─────────────┐      ┌───────────────────────┐    ┌─────────────────┐\n│ ■ shop-line │──┬┬─▸│ ● auth v0.1.0 ^0.1.0  │ ┌─▸│ ○ common v1.1.0 │\n└─────────────┘  ││  └───────────────────────┘ │  └─────────────────┘\n                 ││                            │\n                 ││  ┌───────────────────────┐ │\n                 └┼─▸│ ● maps v0.1.0 ^0.1.0  │ │\n                  │  └───────────────────────┘ │\n                  │                            │\n                  │  ┌───────────────────────┐ │\n                  └─▸│ ○ featuremodel v1.1.6 │─┘\n                     └───────────────────────┘",
+   "inside": true
+  },
+  "spl update": {
+   "why": "newest allowed versions",
+   "out": "✓ Already on the newest versions (2 module(s), 2 metamodel(s)).",
+   "inside": true
+  },
+  "fm analyze": {
+   "why": "analyse the model",
+   "out": "Feature model analysis (BDD):\n  Satisfiable:   true\n  Core features: ShopLine, Auth, Maps\n  Dead features: (none)\n  Leaf count:    2\n  Features:      3 (small)   depth 1   branching 2\n  Variability:   —   homogeneity 1",
+   "inside": true
+  },
+  "spl remove maps": {
+   "why": "take a module out",
+   "out": "✓ maps removed.",
+   "inside": true
+  },
+  "spl new blog --kind plain": {
+   "why": "a simple SPL",
+   "out": "✓ Created blog at ~/my/blog. Next: fm show, product new <name>\n○ offline · this machine only"
+  },
+  "spl new survey-kit --kind project": {
+   "why": "a project with metamodels",
+   "out": "✓ Created survey-kit (project, 0 metamodel(s)) at ~/my/survey-kit. Next: check, product new <name>\n○ offline · this machine only"
+  },
+  "spl list": {
+   "why": "your SPLs",
+   "out": "  blog        here only             ~/my/blog  (push uploads it)\n  shop-line   here only             ~/my/shop-line  (push uploads it)\n  survey-kit  here only             ~/my/survey-kit  (push uploads it)\n\nOffline: only the SPLs on this machine. mode server shows the SPLs of LINEA too.\n○ offline · this machine only"
+  },
+  "status": {
+   "why": "what is waiting to be sent",
+   "out": "shop-line is only on this machine: it is not a git copy of anything yet. push uploads it to LINEA.",
+   "inside": true
+  },
+  "view spl.json": {
+   "why": "a file, highlighted",
+   "out": "{\n  \"name\": \"shop-line\",\n  \"version\": \"1.0.0\",\n  \"kind\": \"modular\",\n  \"metamodels\": {\n    \"file:metamodels/featuremodel\": \"^1.0.0\"\n  },\n  \"modules\": {\n    \"file:modules/auth\": \"^0.1.0\",\n    \"file:modules/maps\": \"^0.1.0\"\n  }\n}",
+   "inside": true
+  },
+  "product new shop": {
+   "why": "a product of the line",
+   "out": "✓ Created shop at ~/my/shop-line/shop. Starting models: .linea/models/featureselection.featureselection: edit them and check shop. Next: generate shop\n○ offline · this machine only",
+   "inside": true
+  },
+  "check shop": {
+   "why": "does the product fit?",
+   "out": "✓ The models of shop are valid and fit its SPL.\n  Needs a model of: featureselection (has a model)",
+   "inside": true
+  },
+  "generate shop": {
+   "why": "derive its code",
+   "out": "✓ Generated shop (v0.0.1) into ~/my/shop-line/shop. Next: look at what changed, then push.",
+   "inside": true
+  },
+  "product new market": {
+   "why": "another product",
+   "out": "✓ Created market at ~/my/shop-line/market. Starting models: .linea/models/featureselection.featureselection: edit them and check market. Next: generate market\n○ offline · this machine only",
+   "inside": true
+  },
+  "product list": {
+   "why": "the products",
+   "out": "Products of shop-line (2):\n  market  v0.0.0\n  shop    v0.0.0",
+   "inside": true
+  },
+  "product show shop": {
+   "why": "one product",
+   "out": "Product: shop (v0.0.0)\n  Folder:    ~/my/shop-line/shop\n  SPL:       shop-line\n  Languages: en\n  Features:  (none)\n  LINEA:     not there yet (push the SPL, then get it)\n\nModels:\n  featureselection  ~/my/shop-line/shop/models/featureselection.featureselection  [ok]\n\nEdit the files, then: check shop\n○ offline · this machine only",
+   "inside": true
+  },
+  "product features shop": {
+   "why": "its selection",
+   "out": "shop selects 0 feature(s):\n\nSee what exists with: fm show   ·   change with: product features shop --add A,B --remove C",
+   "inside": true
+  },
+  "product rename market bazaar": {
+   "why": "rename a product",
+   "out": "✓ Renamed to bazaar (~/my/shop-line/bazaar).",
+   "inside": true
+  },
+  "module new auth": {
+   "why": "write a module",
+   "out": "✓ Created module auth (v0.1.0) at ~/my/modules/auth.\n  Edit it (open auth), check it (check auth), see what it needs (module graph auth), use it from an SPL (spl add auth), publish it (module publish auth --to <group or owner>)."
+  },
+  "module check auth": {
+   "why": "is the module sound?",
+   "out": "✓ module auth v0.1.0 checks out.\n  brings in 1 module(s) and 0 metamodel(s)"
+  },
+  "module new maps": {
+   "why": "one more module",
+   "out": "✓ Created module maps (v0.1.0) at ~/my/modules/maps.\n  Edit it (open maps), check it (check maps), see what it needs (module graph maps), use it from an SPL (spl add maps), publish it (module publish maps --to <group or owner>)."
+  },
+  "module list": {
+   "why": "your modules",
+   "out": "  module     auth               v0.1.0      ~/my/modules/auth\n  module     maps               v0.1.0      ~/my/modules/maps"
+  },
+  "module show auth": {
+   "why": "what a module is",
+   "out": "module auth  v0.1.0\n  folder:   ~/my/modules/auth\n  from:     your workspace only (not published: publish it with: module publish --to <group or owner>)\n  needs:    modules: nothing\n            metamodels: nothing\n  offers:   nothing\n  used by:  no SPL of this workspace"
+  },
+  "module graph auth": {
+   "why": "who uses a module",
+   "out": "auth requires nothing.\nused by: shop-line",
+   "inside": true
+  },
+  "metamodel list": {
+   "why": "the metamodels here",
+   "out": "  metamodel  common             v1.1.0      ~/my/metamodels/common  — Shared terminals and data types (a library: it has no entry rule)\n  metamodel  featuremodel       v1.1.6      ~/my/metamodels/featuremodel  — Feature model of an SPL (features, groups, constraints) and the feature selection of its products. Configured once per SPL, instantiated per product"
+  },
+  "metamodel new survey": {
+   "why": "your own metamodel",
+   "out": "✓ Created metamodel survey (v0.1.0) at ~/my/metamodels/survey.\n  Edit it (open survey), check it (check survey), see what it needs (metamodel graph survey), publish it (metamodel publish survey --to <group or owner>)."
+  },
+  "metamodel check survey": {
+   "why": "is it sound?",
+   "out": "✓ metamodel survey v0.1.0 checks out.\n  brings in 1 module(s) and 1 metamodel(s)"
+  },
+  "doctor": {
+   "why": "is everything in place?",
+   "out": "✓ Works, with 2 thing(s) to look at\n  ✓ git        git version 2.54.0 (Apple Git-157)\n  ✓ workspace  ~/my\n  ! editor     none found: install VS Code, or: config editor <command>\n  ✓ mode       offline (this machine only)\n  ! git host   GitLab is the git host but its address is not set: export GITLAB_HOSTNAME=https://… (or GIT_PROVIDER=github).\n  ✓ server     not checked (doctor --online checks http://localhost:3000)"
+  },
+  "init": {
+   "why": "make a workspace",
+   "out": "✓ Already a workspace: ~/my\n  modules/ and metamodels/ hold the packages you write; an SPL goes next to them (spl new, clone).\n  Work from here: cd ~/my"
+  },
+  "mode": {
+   "why": "server or offline",
+   "out": "○ offline · this machine only\n  server:   the LINEA server and its remotes: your SPLs there, push, pipelines  (mode server)\n  offline:  this machine only: SPLs in folders, generate here, no server asked  (mode offline)\n  now:      offline   ·   server: localhost:3000   ·   --offline works for one command"
+  },
+  "config": {
+   "why": "your settings",
+   "out": "Settings:\n  workspace  ~/my   where your SPLs, modules and metamodels live\n  editor     (automatic)  → none found\n  server     http://localhost:3000\n  theme      linea   the colours of the window (config theme lists them)\n  mode       offline   (mode server|offline)\n  signed in  no\n\nChange one with: config <setting> <value>   (config editor --unset goes back to automatic)."
+  },
+  "config server http://localhost:9000": {
+   "why": "point at your LINEA",
+   "out": "✓ Server: http://localhost:9000. Signed out; mode is server. login [remote] to sign in."
+  },
+  "whoami": {
+   "why": "who and where you are",
+   "out": "○ offline · this machine only\n  mode:       offline   this machine only: mode server connects to LINEA\n  server:     http://localhost:3000   (not used while offline)\n  signed in:  no\n  git access: none (login, or login --token <token or file>)"
+  },
+  "keys": {
+   "why": "keyboard shortcuts",
+   "out": "Keyboard shortcuts:\n  /          the commands, the most useful for where you are first\n  ?          this list\n  Enter      run the command, or take the highlighted suggestion\n  Tab        complete the command, its argument or its flag (type - for the flags)\n  ↑ / ↓      move through the suggestions · recall earlier commands when there are none\n  Esc        close the suggestions, then clear the line · give up an analysis that is running\n  Ctrl+R     search the commands you typed before (Enter takes one, Esc leaves)\n  Ctrl+U     clear the current line\n  Ctrl+W     delete the previous word\n  Ctrl+L     clear the screen\n  Ctrl+B     hide or show the list of SPLs, modules and metamodels (click one to select it; drag its edge to resize)\n  Ctrl+E     use the keys on the list: ↑ ↓ move, Enter selects, ← → or Space fold a group, Esc comes back\n             on the list, i opens the page of what is under the cursor: tabs (Tab, ← →) for its parts, Enter opens a line, o its page in a browser\n  Ctrl+O     hide or show the code panel (the files of what you picked)\n  Ctrl+T     keys on the code panel: ↑↓ ← → Enter in the tree, PgUp/PgDn scroll, w wraps lines, d diff, Esc leaves\n  Ctrl+F     search the files of the code panel (names, and the text of what is here) · Esc leaves it\n  Ctrl+K     show this list\n  Ctrl+C     quit"
+  },
+  "login": {
+   "why": "sign in (needs a server)",
+   "out": "Cannot reach LINEA at http://localhost:3000. Check the address (server <url>). To work on this machine meanwhile: mode offline, or --offline for one command."
+  },
+  "remote": {
+   "why": "git remotes (needs a server)",
+   "out": "○ offline · this machine only\n✗ remote needs the LINEA server, and linea is offline (this machine only). Switch: mode server",
+   "inside": true
+  },
+  "product changes shop": {
+   "why": "changes (needs a server)",
+   "out": "○ offline · this machine only\n✗ product changes needs the LINEA server, and linea is offline (this machine only). Switch: mode server",
+   "inside": true
+  },
+  "product pipeline shop": {
+   "why": "CI status (needs a server)",
+   "out": "○ offline · this machine only\n✗ product pipeline needs the LINEA server, and linea is offline (this machine only). Switch: mode server",
+   "inside": true
+  },
+  "admin namespaces": {
+   "why": "administration",
+   "out": "○ offline · this machine only\n✗ admin namespaces needs the LINEA server, and linea is offline (this machine only). Switch: mode server"
+  },
+  "help": {
+   "why": "every command",
+   "out": "○ offline · this machine only\n\nStart here (outside an SPL):\n  spl new <name>  start an SPL on this machine\n  mode server     connect to LINEA: your SPLs there, and git access\n  status          where your 3 SPLs stand\n  doctor          check that git and an editor are in place\n\nCommands:\n  Shortcuts        get · status · push · open · view · check · generate · cd\n  SPLs             spl list|new|show|delete|add|remove|update|graph|check|open|get|push|status\n  Products         product new|list|show|rename|delete|logs|pipeline|changes|rollback|deployment|features|check|open|generate|push|status\n  Feature model    fm show|analyze\n  Modules          module|metamodel list|show|new|delete|check|publish|graph|open|get\n  Account          login · logout · whoami · mode · config\n                   remote use|link|unlink\n  More             doctor · init\n                   registry list|add|remove\n                   admin namespaces|reconcile\n  Session          help · keys · clear · exit\n\nShortcuts act on where you are; the same verbs exist under each noun (spl check, product open, module get…).\nhelp <command> explains one · <command> --help too · Tab completes · ? lists the keys"
+  },
+  "help spl": {
+   "why": "the SPL commands",
+   "out": "spl:\n  spl list    Your SPLs: the ones on this machine and the ones on LINEA, side by side\n  spl new     Create an SPL: modular, project or plain\n  spl show    What an SPL is made of, its products, and whether LINEA has it\n  spl delete  Delete an SPL from this machine (irreversible)\n  spl add     Add a module to the SPL; what it needs comes with it\n  spl remove  Remove a module from the SPL\n  spl update  Take the newest versions the SPL allows and pin them\n  spl graph   The modules and metamodels an SPL uses, and who requires what\n  spl check   Check that the SPL’s modules fit together\n  spl open    Open the SPL in your editor, with its modules\n  spl get     Bring an SPL and its products from LINEA, or update them\n  spl push    Check and send the SPL’s changes as a merge request\n  spl status  Where the SPL and its products stand against LINEA\n\nspl <verb> --help explains one."
+  },
+  "help spl new": {
+   "why": "one command, explained",
+   "out": "spl new — Create an SPL: modular, project or plain\n\nThree kinds, as in the web interface: modular (made of modules: the default), project (a feature model plus the metamodels you choose) and plain (a feature model alone). Signed in, it is made on LINEA and comes to your folder; offline it is made here. In the window, `spl new` alone guides you.\n\n  usage     spl new [name] [--kind modular|project|plain] [--modules a,b] [--metamodels a,b] [--desc text] [--namespace id]\n  works     on the LINEA server (server mode) or on this machine (offline), by the mode you are in\n\nFlags:\n  --kind modular|project|plain  what it is made of\n  --modules a,b                 modular: modules of your workspace or gitlab:g/m, github:o/m\n  --metamodels a,b              project: the metamodels it uses\n  --desc text\n  --namespace id                the group it is made under, on LINEA\n  --version x.y.z\n\nExamples:\n  spl new gis\n  spl new gis --modules gitlab:acme/auth,gitlab:acme/maps\n  spl new sensors --kind project --metamodels datamodel,sensor\n  spl new demo --kind plain --offline\n\nEvery command also takes: --json --offline --help"
+  },
+  "help product": {
+   "why": "the product commands",
+   "out": "product:\n  product new         Create a product from a name and its features, or a spec file\n  product list        The products of the SPL you are in\n  product show        One product: features, models, and its merge requests on LINEA\n  product rename      Rename a product (on this machine)\n  product delete      Delete a product from this machine (irreversible)\n  product logs        The logs of LINEA generating a product: the versions, or one version\n  product pipeline    The pipeline of a product on LINEA: its jobs, and what failed\n  product changes     What a version of a product changed in its specification\n  product rollback    Go back to an earlier version of a product (as a new version)\n  product deployment  What is saved on LINEA that no generation has put in the code\n  product features    Show the features a product selects, or change them \n  product check       Check that a product’s features and models fit its SPL\n  product open        Open a product in your editor\n  product generate    Derive a product here, or on LINEA with --remote\n  product push        Check and send the product’s changes as a merge request\n  product status      Where the product stands against LINEA\n\nproduct <verb> --help explains one."
+  },
+  "help module": {
+   "why": "the module commands",
+   "out": "module:\n  module list     The modules of your workspace, or on your git host (--remote)\n  module show     One module: its versions, what it requires, what it offers and who uses it\n  module new      Create a module in your workspace\n  module delete   Delete a module from your workspace (irreversible)\n  module check    Check a module of your workspace on its own\n  module publish  Check a module and publish its version to the git host\n  module graph    What a module requires, and which SPLs use it\n  module open     Open a module in your editor\n  module get      Get a module of the git host to change it\n\nmodule <verb> --help explains one."
+  }
+ }
+}

@@ -1,0 +1,105 @@
+---
+import Icon from './Icon.astro';
+// The two ways to use LINEA, one tab each. A link to #use-cli or #use-web opens that tab.
+const tabs = [
+	{ id: 'web', icon: 'monitor', label: 'Web app' },
+	{ id: 'cli', icon: 'terminal', label: 'Command line' },
+];
+---
+<div class="use" data-use>
+	<div class="use__bar">
+		<div class="use__tabs" role="tablist" aria-label="Web app or command line">
+			{tabs.map((t, i) => (
+				<button type="button" role="tab" id={`use-tab-${t.id}`} aria-controls={`use-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+					<Icon name={t.icon} size={16} />{t.label}
+				</button>
+			))}
+		</div>
+		<div class="use__links" data-links="use-web"><slot name="web-links" /></div>
+		<div class="use__links" data-links="use-cli" hidden><slot name="cli-links" /></div>
+		<button type="button" class="use__full" data-full hidden>Full screen</button>
+	</div>
+	<div class="use__stack">
+		<div role="tabpanel" id="use-web" aria-labelledby="use-tab-web"><slot name="web" /></div>
+		<div role="tabpanel" id="use-cli" aria-labelledby="use-tab-cli" class="is-off" inert><slot name="cli" /></div>
+	</div>
+</div>
+
+<script>
+	const root = document.querySelector<HTMLElement>('[data-use]');
+	if (root) {
+		// only its own tabs: the panels hold other tablists
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>(':scope > .use__bar > .use__tabs > [role=tab]')];
+		const select = (tab: HTMLButtonElement) => {
+			for (const t of tabs) {
+				const on = t === tab;
+				t.setAttribute('aria-selected', String(on));
+				t.tabIndex = on ? 0 : -1;
+				const id = t.getAttribute('aria-controls')!;
+				const panel = document.getElementById(id)!;
+				panel.classList.toggle('is-off', !on);
+				panel.inert = !on;
+				root.querySelector<HTMLElement>(`[data-links="${id}"]`)!.hidden = !on;
+			}
+		};
+		tabs.forEach((t, i) => {
+			t.addEventListener('click', () => select(t));
+			t.addEventListener('keydown', (e) => {
+				const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+				if (!d) return;
+				const next = tabs[(i + d + tabs.length) % tabs.length];
+				select(next);
+				next.focus();
+			});
+		});
+		// a hidden panel cannot be scrolled to, so open its tab and scroll to the section
+		const open = (hash: string) => {
+			const tab = tabs.find((t) => `#${t.getAttribute('aria-controls')}` === hash);
+			if (!tab) return false;
+			select(tab);
+			document.getElementById('use')?.scrollIntoView();
+			return true;
+		};
+		document.addEventListener('click', (e) => {
+			const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#use-"]');
+			if (a && open(a.hash)) {
+				e.preventDefault();
+				history.replaceState(null, '', a.hash);
+			}
+		});
+		const full = root.querySelector<HTMLButtonElement>('[data-full]')!;
+		if (document.fullscreenEnabled) {
+			full.hidden = false;
+			full.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()));
+			document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+		}
+		addEventListener('hashchange', () => open(location.hash));
+		open(location.hash);
+	}
+</script>
+
+<style is:global>
+	/* both panels share one cell and one height, so changing tab moves nothing */
+	.use { --h: clamp(440px, calc(100svh - 180px), 760px); }
+	.use__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+	.use__tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--ln-border); border-radius: 12px; background: var(--ln-ground); }
+	.use__tabs button { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 0.9rem; padding: 7px 18px; border: 0; border-radius: 8px; background: none; color: var(--ln-muted); cursor: pointer; }
+	.use__tabs button[aria-selected='true'] { background: var(--ln-button); color: var(--ln-button-text); }
+	.use .reqs { margin: 0; }
+	.use__links { margin-left: auto; }
+	.use__full { font: inherit; font-size: 0.86rem; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--ln-border); background: none; color: var(--ln-text); cursor: pointer; }
+	.use__full:hover { border-color: var(--ln-primary); }
+	.use:fullscreen { --h: calc(100vh - 92px); padding: 16px; background: var(--ln-ground); }
+	.use__stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+	.use__stack > [role='tabpanel'] { grid-area: 1 / 1; min-width: 0; }
+	.use__stack > .is-off { visibility: hidden; }
+	.use .clid { display: flex; flex-direction: column; height: var(--h); }
+	/* the window keeps its height: only the screen scrolls, however much the session prints */
+	.use .clid__body { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+	.use .clid__main, .use .clid__side { min-height: 0; }
+	.use .clid__screen { flex: 1 1 0; height: auto; min-height: 0; }
+	.use .clid__menu, .use .clid__prompt, .use .clid__status { flex: none; }
+	.use .clid__groups { flex: none; }
+	.use .clid__chips { flex: none; flex-wrap: nowrap; overflow-x: auto; }
+	.use .clid__chip { flex: none; }
+</style>

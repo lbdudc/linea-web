@@ -14,19 +14,19 @@ const paths = [
 		then: 'Open Lines, pick a calculator and generate its product.',
 	},
 	{
-		id: 'github', label: 'With GitHub', href: '/get-started/github/',
+		id: 'github', file: 'linea/apps/server/.env.local', label: 'With GitHub', href: '/get-started/github/',
 		text: 'Create an OAuth App with callback http://localhost:9000/login, then give LINEA its keys.',
 		code: '# linea/apps/server/.env.local\nGITHUB_CLIENT_ID=<Client ID>\nGITHUB_CLIENT_SECRET=<Client secret>',
 		then: 'Choose GitHub in linea.config.yml and publish the metamodels once.',
 	},
 	{
-		id: 'gitlab', label: 'With GitLab', href: '/get-started/gitlab/',
+		id: 'gitlab', file: 'linea/apps/server/.env.local', label: 'With GitLab', href: '/get-started/gitlab/',
 		text: 'Create an application with scope api and redirect URI http://localhost:9000/login.',
 		code: '# linea/apps/server/.env.local\nGITLAB_HOSTNAME=https://gitlab.com\nGITLAB_CLIENT_ID=<Application ID>\nGITLAB_SECRET_ID=<Secret>',
 		then: 'Choose GitLab in linea.config.yml and publish the metamodels once.',
 	},
 	{
-		id: 'plugins', label: 'With plugins', href: '/get-started/plugins/',
+		id: 'plugins', file: 'linea/deploy/.env', label: 'With plugins', href: '/get-started/plugins/',
 		text: 'Plugins are already in the images. Those with a service also need the plugin runner.',
 		code: '# linea/deploy/.env\nCOMPOSE_PROFILES=plugins\nLINEA_PLUGINS_HOST_DIR=/absolute/path/to/linea-plugins\nPLUGIN_RUNNER_KEY=<openssl rand -hex 32>\nLINEA_PLUGIN_RUNNER_URL=http://plugin-runner:7070',
 		then: 'Run docker compose up -d, then switch them on in the Plugins view.',
@@ -46,9 +46,13 @@ const paths = [
 	{paths.map((p, i) => (
 		<div class="start__panel" role="tabpanel" id={`start-${p.id}`} aria-labelledby={`start-tab-${p.id}`} hidden={i !== 0}>
 			<p>{p.text}</p>
-			<div class="start__code">
-				<pre><code>{p.code}</code></pre>
-				<button type="button" data-copy>Copy</button>
+			<div class="term-win">
+				<div class="term-win__bar">
+					<span class="term-win__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+					<span class="term-win__title">{p.file ?? 'Terminal — bash'}</span>
+					<button type="button" data-copy>Copy</button>
+				</div>
+				<pre data-text={p.code}><code>{p.code.split('\n').map((l) => <span class:list={['l', p.file ? 'l--file' : /^\s/.test(l) ? 'l--more' : 'l--cmd', { 'l--note': l.startsWith('#') }]}>{l}</span>)}<span class="cursor" aria-hidden="true"></span></code></pre>
 			</div>
 			<p>{p.then} <a href={p.href}>Full steps →</a></p>
 		</div>
@@ -78,7 +82,7 @@ const paths = [
 		});
 		for (const b of root.querySelectorAll<HTMLButtonElement>('[data-copy]'))
 			b.addEventListener('click', async () => {
-				await navigator.clipboard.writeText(b.parentElement!.querySelector('code')!.textContent!);
+				await navigator.clipboard.writeText(b.closest('.term-win')!.querySelector('pre')!.dataset.text!);
 				b.textContent = 'Copied';
 				setTimeout(() => (b.textContent = 'Copy'), 1500);
 			});
@@ -86,13 +90,29 @@ const paths = [
 </script>
 
 <style>
-	.start__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-	.start__tabs button { font: inherit; font-size: 0.92rem; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--ln-border); background: transparent; color: var(--ln-body); cursor: pointer; }
+	.start { max-width: 920px; margin-inline: auto; text-align: center; }
+	.start__tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px; }
+	.start__tabs button { font: inherit; font-size: 0.92rem; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--ln-border); background: transparent; color: var(--ln-body); cursor: pointer; }
 	.start__tabs button[aria-selected='true'] { background: var(--ln-button); border-color: var(--ln-button); color: var(--ln-button-text); }
 	.start__panel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 	.start__panel p { color: var(--ln-body); }
 	.start__panel a { color: var(--ln-primary); white-space: nowrap; }
-	.start__code { position: relative; border: 1px solid var(--ln-border); border-radius: 12px; background: var(--ln-ground); min-width: 0; }
-	.start__code pre { margin: 0; padding: 18px 84px 18px 18px; overflow-x: auto; font-family: var(--ln-mono); font-size: 0.88rem; line-height: 1.8; color: var(--ln-text); }
-	.start__code button { position: absolute; top: 10px; right: 10px; font: inherit; font-size: 0.78rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--ln-border); background: var(--ln-card); color: var(--ln-body); cursor: pointer; }
+	.term-win { min-width: 0; text-align: left; border: 1px solid #334155; border-radius: 12px; overflow: hidden; background: #0b1120; box-shadow: 0 32px 64px -32px rgba(0, 0, 0, 0.7); }
+	.term-win__bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #1e293b; }
+	.term-win__dots { display: inline-flex; gap: 7px; }
+	.term-win__dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+	.term-win__dots i:nth-child(2) { background: #febc2e; }
+	.term-win__dots i:nth-child(3) { background: #28c840; }
+	.term-win__title { flex: 1; text-align: center; font-family: var(--ln-mono); font-size: 0.76rem; color: #94a3b8; }
+	.term-win__bar button { font: inherit; font-size: 0.78rem; min-width: 68px; padding: 3px 10px; border-radius: 6px; border: 1px solid #475569; background: none; color: #f1f5f9; cursor: pointer; }
+	.term-win__bar button:hover { border-color: #60a5fa; }
+	.term-win pre { margin: 0; padding: 18px; min-height: 11.5em; overflow-x: auto; font-family: var(--ln-mono); font-size: 0.88rem; line-height: 1.8; color: #e2e8f0; }
+	.l { display: block; white-space: pre; }
+	.l--cmd::before { content: '$ '; color: #4ade80; user-select: none; }
+	.l--more { padding-left: 2ch; }
+	.l--note, .l--note::before { color: #64748b; }
+	.l--note::before { content: ''; }
+	.cursor { display: inline-block; width: 0.6em; height: 1.1em; background: #60a5fa; vertical-align: text-bottom; animation: start-blink 1.1s steps(1) infinite; }
+	@keyframes start-blink { 50% { opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
 </style>
