@@ -2,7 +2,7 @@
 title: "Modules"
 description: "A module is a reusable package that gives SPLs a complete piece of functionality."
 sidebar:
-  order: 3
+  order: 5
 ---
 
 ## Definition

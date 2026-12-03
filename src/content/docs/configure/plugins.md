@@ -2,7 +2,7 @@
 title: "Plugins"
 description: "A plugin is an optional capability added to LINEA without touching its core."
 sidebar:
-  order: 12
+  order: 9
 ---
 
 The official plugins live in [`lbdudc/linea-plugins`](https://github.com/lbdudc/linea-plugins), which also holds the catalog (`marketplace.json`) and how to write your own. The official Docker images already carry them.

@@ -2,7 +2,7 @@
 title: "What is LINEA"
 description: "LINEA is a web application for managing software product lines (SPL) and the lifecycle of the products derived from them."
 sidebar:
-  order: 1
+  order: 2
 ---
 
 ## Purpose

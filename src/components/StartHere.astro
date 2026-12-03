@@ -8,6 +8,12 @@ const paths = [
 		then: 'Open http://localhost:9000 and sign in as admin.',
 	},
 	{
+		id: 'examples', label: 'With the examples', href: '/get-started/examples/',
+		text: 'Load a calculator line, its modules and products into a new LINEA.',
+		code: 'git clone https://github.com/lbdudc/linea\ngit clone https://github.com/lbdudc/linea-examples\ncd linea/deploy && cp .env.example .env   # change the two secrets\nEXAMPLES_DIR=$(cd ../../linea-examples && pwd) \\\n  docker compose -f docker-compose.yml -f ../../linea-examples/docker-compose.linea.yml up -d',
+		then: 'Open Lines, pick a calculator and generate its product.',
+	},
+	{
 		id: 'github', label: 'With GitHub', href: '/get-started/github/',
 		text: 'Create an OAuth App with callback http://localhost:9000/login, then give LINEA its keys.',
 		code: '# linea/apps/server/.env.local\nGITHUB_CLIENT_ID=<Client ID>\nGITHUB_CLIENT_SECRET=<Client secret>',
@@ -18,12 +24,6 @@ const paths = [
 		text: 'Create an application with scope api and redirect URI http://localhost:9000/login.',
 		code: '# linea/apps/server/.env.local\nGITLAB_HOSTNAME=https://gitlab.com\nGITLAB_CLIENT_ID=<Application ID>\nGITLAB_SECRET_ID=<Secret>',
 		then: 'Choose GitLab in linea.config.yml and publish the metamodels once.',
-	},
-	{
-		id: 'examples', label: 'With the examples', href: '/get-started/examples/',
-		text: 'Load a calculator line, its modules and products into a new LINEA.',
-		code: 'git clone https://github.com/lbdudc/linea\ngit clone https://github.com/lbdudc/linea-examples\ncd linea/deploy && cp .env.example .env   # change the two secrets\nEXAMPLES_DIR=$(cd ../../linea-examples && pwd) \\\n  docker compose -f docker-compose.yml -f ../../linea-examples/docker-compose.linea.yml up -d',
-		then: 'Open Lines, pick a calculator and generate its product.',
 	},
 	{
 		id: 'plugins', label: 'With plugins', href: '/get-started/plugins/',

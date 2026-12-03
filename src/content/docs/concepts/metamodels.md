@@ -2,7 +2,7 @@
 title: "Metamodels and models"
 description: "A metamodel is the formal definition (grammar) of a type of model; a model is a document written in its language."
 sidebar:
-  order: 2
+  order: 6
 ---
 
 ## Definition

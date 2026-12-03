@@ -2,7 +2,6 @@
 import Landing from '../layouts/Landing.astro';
 import Configurator from '../components/Configurator.astro';
 import Icon from '../components/Icon.astro';
-import Shot from '../components/Shot.astro';
 import Tour from '../components/Tour.astro';
 import LineTypes from '../components/LineTypes.astro';
 import Layers from '../components/Layers.astro';
@@ -21,36 +20,24 @@ const release = await latestRelease();
 	title="LINEA – Software product line management"
 	description="Keep one repository with all the code your software can have, pick the features of each customer, and let LINEA generate their product."
 >
-	<!-- 1. hero -->
-	<section class="hero">
+	<!-- hero -->
+	<section class="hero hero--compact">
 		<div class="wrap hero__in">
 			<div>
 				<h1>One product line. A product for every customer.</h1>
 				<p class="hero__lead">LINEA keeps all the code your software can have in a single repository, annotated by feature. Pick the features a customer needs and it generates their application in a repository of its own.</p>
 				<div class="hero__cta">
-					<a class="btn" href="#start">Get started <Icon name="arrow" size={18} /></a>
-					<a class="btn btn--ghost" href="/introduction/">Read the docs</a>
+					<a class="btn" href="#configurator">Try it right here <Icon name="arrow" size={18} /></a>
+					<a class="btn btn--ghost" href="#start">Install it</a>
 				</div>
 				<p class="hero__req"><Icon name="container" size={15} /> Needs only Docker · no account needed to try it</p>
 				<p class="hero__req" data-release={releaseApi}><Icon name="tag" size={15} /> <a href={release?.url ?? links.releases}>Latest release <b>{release?.tag}</b></a></p>
 			</div>
-			<Shot name="lines-products" ratio="1456/520" alt="The FieldService product line in LINEA, listing its three products" eager sizes="(min-width: 1200px) 1180px, 100vw" />
 		</div>
 	</section>
 
-	<!-- start here -->
-	<section class="sec sec--band" id="start">
-		<div class="wrap">
-			<div class="sec__head" data-reveal>
-				<h2>Start in minutes.</h2>
-				<p>Pick how you want to try it. Every path begins on your own machine.</p>
-			</div>
-			<div data-reveal><StartHere /></div>
-		</div>
-	</section>
-
-	<!-- 2. configurator -->
-	<section class="sec sec--fit sec--dots" id="configurator">
+	<!-- configurator -->
+	<section class="sec sec--fit sec--dots sec--first" id="configurator">
 		<div class="wrap">
 			<Configurator>
 				<div class="sec__head" data-reveal>
@@ -61,7 +48,30 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<!-- 3. problem -->
+	<!-- command line -->
+	<section class="sec sec--grid" id="cli">
+		<div class="wrap">
+			<div class="sec__head" data-reveal>
+				<h2>The same lines, from your terminal.</h2>
+				<p><code>linea</code> creates, checks and generates, offline or against your server. Try it below: click a suggestion or type.</p>
+			</div>
+			<div data-reveal><CliDemo /></div>
+			<p class="reqs" data-reveal><a href="/get-started/cli/">CLI in five minutes</a> · <a href="/guides/cli/">Everyday use</a> · <a href={links.npm.cli}>npm</a></p>
+		</div>
+	</section>
+
+	<!-- in the app -->
+	<section class="sec sec--band" id="tour-section">
+		<div class="wrap">
+			<div class="sec__head" data-reveal>
+				<h2>See it in the app.</h2>
+				<p>The same flow, in LINEA's own interface. The screenshots follow your light or dark theme.</p>
+			</div>
+			<Tour />
+		</div>
+	</section>
+
+	<!-- why -->
 	<section class="sec">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
@@ -90,7 +100,7 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<!-- 3b. line types -->
+	<!-- line types -->
 	<section class="sec sec--band" id="types">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
@@ -101,7 +111,7 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<!-- 4. flow + diagram -->
+	<!-- how it works -->
 	<section class="sec sec--tint" id="flow">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
@@ -118,18 +128,7 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<!-- 5. tour -->
-	<section class="sec sec--band" id="tour-section">
-		<div class="wrap">
-			<div class="sec__head" data-reveal>
-				<h2>See it in the app.</h2>
-				<p>The same flow, in LINEA's own interface. The screenshots follow your light or dark theme.</p>
-			</div>
-			<Tour />
-		</div>
-	</section>
-
-	<!-- 6. generation diagram -->
+	<!-- generation -->
 	<section class="sec" id="generation">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
@@ -145,19 +144,19 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<!-- 7. layers -->
-	<section class="sec sec--tint" id="layers-section">
+	<!-- start here -->
+	<section class="sec sec--band" id="start">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
-				<h2>A complete core, with the rest optional.</h2>
-				<p>Every capability of LINEA belongs to exactly one of three layers. The question that decides it is simple: can LINEA run without it?</p>
+				<h2>Start in minutes.</h2>
+				<p>Pick how you want to try it. Every path begins on your own machine.</p>
 			</div>
-			<Layers />
+			<div data-reveal><StartHere /></div>
 		</div>
 	</section>
 
-	<!-- 8. architecture + hosts -->
-	<section class="sec sec--band" id="architecture">
+	<!-- git hosts -->
+	<section class="sec" id="architecture">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
 				<h2>Lines and products are plain git repositories.</h2>
@@ -172,20 +171,19 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<!-- 8b. cli -->
-	<section class="sec sec--grid" id="cli">
+	<!-- layers -->
+	<section class="sec sec--tint" id="layers-section">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
-				<h2>The same lines, from your terminal.</h2>
-				<p><code>linea</code> creates, checks and generates, offline or against your server. Try it below: click a suggestion or type.</p>
+				<h2>A complete core, with the rest optional.</h2>
+				<p>Every capability of LINEA belongs to exactly one of three layers. The question that decides it is simple: can LINEA run without it?</p>
 			</div>
-			<div data-reveal><CliDemo /></div>
-			<p class="reqs" data-reveal><a href="/get-started/cli/">CLI in five minutes</a> · <a href="/guides/cli/">Everyday use</a> · <a href={links.npm.cli}>npm</a></p>
+			<Layers />
 		</div>
 	</section>
 
-	<!-- 8c. ecosystem -->
-	<section class="sec sec--tint" id="ecosystem">
+	<!-- ecosystem -->
+	<section class="sec sec--band" id="ecosystem">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
 				<h2>One ecosystem, several pieces.</h2>
@@ -203,7 +201,7 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<!-- 10. cta -->
+	<!-- cta -->
 	<section class="cta">
 		<div class="wrap" data-stagger>
 			<h2>Create your first line.</h2>
