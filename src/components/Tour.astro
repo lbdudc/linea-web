@@ -1,8 +1,10 @@
 ---
+import Icon from './Icon.astro';
 // The real LINEA client, captured view by view into public/<demo>/ (scripts/capture-*.mjs), in a browser window.
-interface Shortcut { view: string; label: string; why: string; url?: string }
-interface Props { demo?: string; shortcuts?: Shortcut[]; grouped?: boolean }
-const { demo = 'app-demo', grouped = false, shortcuts = [
+interface Shortcut { view: string; label: string; why: string; url?: string; icon?: string }
+// `side` lists the choices on the left of the window instead of under it
+interface Props { demo?: string; shortcuts?: Shortcut[]; grouped?: boolean; side?: boolean }
+const { demo = 'app-demo', grouped = false, side = false, shortcuts = [
 	{ view: 'home', label: 'Home', why: 'health of every line' },
 	{ view: 'line:FieldService', label: 'FieldService', why: 'a modular line' },
 	{ view: 'line:FieldService:modules', label: 'Its modules', why: 'what it is made of' },
@@ -13,7 +15,7 @@ const { demo = 'app-demo', grouped = false, shortcuts = [
 const src = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${demo}/index.html`;
 const extra = Astro.slots.has('extra');
 ---
-<div class="web" data-web data-grouped={grouped ? '' : undefined}>
+<div class:list={['web', { 'web--side': side }]} data-web data-grouped={grouped ? '' : undefined}>
 	<div class="web__tabs" aria-hidden="true">
 		<span class="dots"><i></i><i></i><i></i></span>
 		<span class="web__tab"><i></i>LINEA<b>×</b></span>
@@ -31,7 +33,7 @@ const extra = Astro.slots.has('extra');
 		{extra && <div class="web__extra" data-extra hidden><slot name="extra" /></div>}
 	</div>
 	<div class="web__chips" aria-label="Places to visit">
-		{shortcuts.map((c, i) => <button type="button" data-show={c.view} data-chip data-url-of={c.url} data-extra-view={c.view === 'extra' ? '' : undefined} aria-pressed={i === 0 ? 'true' : 'false'}><code>{c.label}</code><span>{c.why}</span></button>)}
+		{shortcuts.map((c, i) => <button type="button" data-show={c.view} data-chip data-url-of={c.url} data-extra-view={c.view === 'extra' ? '' : undefined} aria-pressed={i === 0 ? 'true' : 'false'}>{c.icon && <i class="web__ico"><Icon name={c.icon} size={18} /></i>}<code>{c.label}</code><span>{c.why}</span></button>)}
 	</div>
 </div>
 
@@ -45,9 +47,9 @@ const extra = Astro.slots.has('extra');
 		// in a grouped window a chip stays lit on the views under it (agents, agents:Harvester)
 		const grouped = root.hasAttribute('data-grouped');
 		const press = (view: string) => {
-			const key = grouped ? view.split(':')[0] : view;
-			for (const b of chips) b.setAttribute('aria-pressed', String(b.dataset.show === key));
-			const chip = chips.find((b) => b.dataset.show === key);
+			const key = (v: string) => (grouped ? v.split(':')[0] : v);
+			const chip = chips.find((b) => key(b.dataset.show!) === key(view));
+			for (const b of chips) b.setAttribute('aria-pressed', String(b === chip));
 			address.textContent = chip?.dataset.urlOf ?? '/' + (view === 'home' ? '' : view === 'modules' ? 'packages/modules' : view.replace('line:', 'lines/').replace('product:', 'products/').replace(':', '?tab='));
 		};
 		const theme = () => {
@@ -105,5 +107,16 @@ const extra = Astro.slots.has('extra');
 	.web__chips code { color: var(--ln-primary); }
 	.web__chips button:hover, .web__chips [aria-pressed='true'] { border-color: var(--ln-primary); }
 	.web__chips [aria-pressed='true'] { box-shadow: 0 0 0 1px var(--ln-primary); }
+	/* choices on the left, the window beside them */
+	.web--side { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 20px; border: 0; border-radius: 0; overflow: visible; background: none; box-shadow: none; }
+	.web--side > :not(.web__chips) { grid-column: 2; border-inline: 1px solid var(--ln-border); min-width: 0; }
+	.web--side .web__tabs { border-top: 1px solid var(--ln-border); border-radius: 12px 12px 0 0; }
+	.web--side .web__bar { background: var(--ln-card); }
+	.web--side .web__screen { border-bottom: 1px solid var(--ln-border); border-radius: 0 0 12px 12px; background: var(--ln-card); }
+	.web--side .web__chips { grid-column: 1; grid-row: 1 / -1; flex-direction: column; overflow-y: auto; padding: 0; border: 0; }
+	.web--side .web__chips button { grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 14px; border-radius: 12px; background: var(--ln-card); font-size: 0.86rem; line-height: 1.45; }
+	.web--side .web__chips code { font-family: inherit; font-weight: 600; font-size: 0.98rem; color: var(--ln-text); background: none; padding: 0; }
+	.web__ico { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--ln-button); color: #fff; font-style: normal; }
+	@media (max-width: 960px) { .web--side { display: flex; background: var(--ln-card); border: 1px solid var(--ln-border); border-radius: 12px; overflow: hidden; } .web--side .web__chips { flex-direction: row; order: 9; padding: 10px; } .web--side .web__chips button { flex: none; width: 240px; } .web--side .web__screen { min-height: 380px; } }
 	@media (max-width: 700px) { .web__screen iframe { width: 200%; height: 200%; transform: scale(0.5); } .web__sim, .web__new { display: none; } }
 </style>
