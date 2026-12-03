@@ -1,53 +1,108 @@
 ---
 import Icon from '../Icon.astro';
-const travel = 'M330 185 C385 185 400 70 470 70 C540 70 555 185 610 185 C665 185 650 325 705 325';
 ---
-<svg class="dg" viewBox="0 0 1000 440" role="img" aria-label="LINEA commits generated code to a generation branch, merges it into bigbang, then opens a merge request into main that must pass the pipeline">
+<svg class="dg" viewBox="0 0 1000 472" role="img" aria-label="LINEA commits generated code to a generation branch, merges it into bigbang, then opens a merge request into main that must pass the pipeline">
 	<!-- lane bands -->
 	<g class="cv"><rect class="band" x="20" y="24" width="960" height="92" rx="14" /></g>
 	<g class="cc"><rect class="band" x="20" y="140" width="960" height="92" rx="14" /></g>
-	<g class="cg"><rect class="band" x="20" y="268" width="960" height="116" rx="14" /></g>
+	<g class="cg"><rect class="band" x="20" y="300" width="960" height="116" rx="14" /></g>
 
 	<!-- lane labels -->
 	<g class="cv"><circle class="nd-badge" cx="52" cy="62" r="15" /><g class="nd-ico" transform="translate(40 50)"><Icon name="branch" size={20} /></g><text class="dg-lane" x="76" y="62">generation/1.0.1</text><text class="dg-sub" x="76" y="82">temporary</text></g>
 	<g class="cc"><circle class="nd-badge" cx="52" cy="178" r="15" /><g class="nd-ico" transform="translate(40 166)"><Icon name="cog" size={20} /></g><text class="dg-lane" x="76" y="178">bigbang</text><text class="dg-sub" x="76" y="198">only LINEA writes</text></g>
-	<g class="cg"><circle class="nd-badge" cx="52" cy="326" r="15" /><g class="nd-ico" transform="translate(40 314)"><Icon name="user" size={20} /></g><text class="dg-lane" x="76" y="326">main</text><text class="dg-sub" x="76" y="346">generated + your code</text></g>
+	<g class="cg"><circle class="nd-badge" cx="52" cy="358" r="15" /><g class="nd-ico" transform="translate(40 346)"><Icon name="user" size={20} /></g><text class="dg-lane" x="76" y="358">main</text><text class="dg-sub" x="76" y="378">generated + your code</text></g>
 
 	<!-- lane lines -->
 	<line class="lane cv" x1="250" y1="70" x2="960" y2="70" />
 	<line class="lane cc" x1="250" y1="185" x2="960" y2="185" />
-	<line class="lane cg" x1="250" y1="325" x2="960" y2="325" />
+	<line class="lane cg" x1="250" y1="357" x2="960" y2="357" />
 
 	<!-- connections -->
-	<path class="conn cv" d="M330 185 C385 185 400 70 470 70" />
-	<path class="conn cv" d="M470 70 C540 70 555 185 610 185" />
-	<path class="conn cg conn--mr" d="M610 185 C665 185 650 325 705 325" />
+	<path class="conn cv" data-tl="branch" d="M330 185 C385 185 400 70 470 70" />
+	<path class="conn cv" data-tl="merge" d="M470 70 C540 70 555 185 610 185" />
+	<path class="conn cg conn--mr" data-tl="mr" d="M610 185 C665 185 650 357 705 357" />
 
 	<!-- commits -->
-	<g class="commit cc"><circle cx="330" cy="185" r="11" /><text x="330" y="162" text-anchor="middle">v1.0.0</text></g>
-	<g class="commit commit--fill cv"><circle cx="470" cy="70" r="11" /><text x="470" y="46" text-anchor="middle">generate</text></g>
-	<g class="commit commit--fill cc"><circle cx="610" cy="185" r="11" /><text x="610" y="162" text-anchor="middle">v1.0.1</text><g class="tag-ico" transform="translate(624 168)"><Icon name="tag" size={16} /></g></g>
-	<g class="commit cg"><circle cx="290" cy="325" r="11" /><text x="290" y="355" text-anchor="middle">start</text></g>
-	<g class="commit commit--me ca"><circle cx="440" cy="325" r="11" /><text x="440" y="355" text-anchor="middle">your change</text></g>
-	<g class="commit commit--fill cg"><circle cx="705" cy="325" r="11" /><text x="705" y="355" text-anchor="middle">merge</text></g>
+	<g class="commit cc" data-at="0.5"><circle cx="330" cy="185" r="11" /><text x="330" y="162" text-anchor="middle">v1.0.0</text></g>
+	<g class="commit commit--fill cv" data-at="4"><circle cx="470" cy="70" r="11" /><text x="470" y="46" text-anchor="middle">generate</text></g>
+	<g class="commit commit--fill cc" data-at="6.5"><circle cx="610" cy="185" r="11" /><text x="610" y="162" text-anchor="middle">v1.0.1</text><g class="tag-ico" transform="translate(624 168)"><Icon name="tag" size={16} /></g></g>
+	<g class="commit cg" data-at="1"><circle cx="290" cy="357" r="11" /><text x="290" y="387" text-anchor="middle">start</text></g>
+	<g class="commit commit--me ca" data-at="2"><circle cx="440" cy="357" r="11" /><text x="440" y="387" text-anchor="middle">your change</text></g>
+	<g class="commit commit--fill cg" data-at="12"><circle cx="705" cy="357" r="11" /><text x="705" y="387" text-anchor="middle">merge</text></g>
 
 	<!-- pipeline gate -->
-	<path class="gate-link" d="M652 250 H742" />
-	<g class="gate cg">
-		<rect x="742" y="222" width="226" height="64" rx="14" filter="url(#f-shadow)" />
-		<circle class="nd-badge" cx="776" cy="254" r="16" />
-		<g class="nd-ico" transform="translate(764 242)"><Icon name="shield" size={24} /></g>
-		<text class="gate-t" x="802" y="250">Pipeline on the MR</text>
-		<text class="dg-sub" x="802" y="270">test_server · test_client</text>
+	<path class="gate-link" d="M660 271 H742" />
+	<g class="gate cg" data-tl="gate">
+		<rect x="742" y="241" width="226" height="56" rx="14" filter="url(#f-shadow)" />
+		<circle class="nd-badge" cx="776" cy="269" r="16" />
+		<g class="nd-ico" transform="translate(764 257)"><Icon name="shield" size={24} /></g>
+		<text class="gate-t" x="802" y="265">Pipeline on the MR</text>
+		<text class="dg-sub" x="802" y="285">test_server · test_client</text>
+	</g>
+
+	<!-- what each step leaves behind -->
+	<g class="cv" data-tl="files">
+		<rect class="nd" x="736" y="46" width="226" height="48" rx="12" />
+		<text class="gate-t" x="754" y="68" style="font-size:13px!important">4 files changed</text>
+		<text class="dg-sub" x="754" y="85">only what the line changed</text>
+	</g>
+	<g class="cc" data-tl="tagged">
+		<rect class="nd" x="736" y="162" width="226" height="48" rx="12" />
+		<text class="gate-t" x="754" y="184" style="font-size:13px!important">bigbang-1.0.1</text>
+		<text class="dg-sub" x="754" y="201">tagged, ready to compare</text>
+	</g>
+	<path class="dg-flow2 dg-flow2--faint" data-tl="release" d="M718 357 H826" />
+	<g class="commit commit--fill cg" data-at="13"><circle cx="838" cy="357" r="11" /><text x="838" y="387">released</text></g>
+	<g class="cg" data-tl="kept">
+		<rect class="nd" x="760" y="308" width="202" height="28" rx="14" />
+		<text x="861" y="327" text-anchor="middle" style="font-size:12.5px!important">✓ your change is still there</text>
 	</g>
 
 	<!-- travelling pulse -->
-	<circle class="dg-pulse2" r="7"><animateMotion dur="7s" repeatCount="indefinite" path={travel} /></circle>
+	<circle class="dg-pulse2 tl-dot" r="7" />
 
 	<!-- legend -->
 	<g class="legend">
-		<circle cx="260" cy="412" r="6" class="l-v" /><text x="274" y="416">LINEA generates</text>
-		<circle cx="430" cy="412" r="6" class="l-a" /><text x="444" y="416">you change code</text>
-		<circle cx="600" cy="412" r="6" class="l-g" /><text x="614" y="416">merge request</text>
+		<circle cx="260" cy="444" r="6" class="l-v" /><text x="274" y="448">LINEA generates</text>
+		<circle cx="430" cy="444" r="6" class="l-a" /><text x="444" y="448">you change code</text>
+		<circle cx="600" cy="444" r="6" class="l-g" /><text x="614" y="448">merge request</text>
 	</g>
 </svg>
+
+<script>
+	import { phase, scrub, span, travel } from '../../scripts/motion/timeline';
+
+	// generate on a branch, merge into bigbang, open the request, pass the pipeline, merge into main
+	const diagram = document.querySelector<SVGSVGElement>('#safe svg.dg');
+	if (diagram) {
+		const one = <T extends Element = SVGElement>(s: string) => diagram.querySelector<T>(s)!;
+		const commits = [...diagram.querySelectorAll<SVGGElement>('.commit')];
+		const branch = one<SVGPathElement>('[data-tl="branch"]');
+		const merge = one<SVGPathElement>('[data-tl="merge"]');
+		const request = one<SVGPathElement>('[data-tl="mr"]');
+		const dot = one('.dg-pulse2');
+		const gate = one('[data-tl="gate"]');
+		const files = one('[data-tl="files"]');
+		const tagged = one('[data-tl="tagged"]');
+		const kept = one('[data-tl="kept"]');
+		// the three cards below light up with their part of the drawing
+		const cards = [...document.querySelectorAll<HTMLElement>('#safe .points li')];
+		const starts = [0.5, 7.5, 9.5, 15];
+		scrub(diagram, 15.5, (t) => {
+			cards.forEach((card, i) => phase(card, t, starts[i], starts[i + 1]));
+			phase(files, t, 4, 5.5);
+			phase(tagged, t, 6.5, 8);
+			phase(kept, t, 13, 15);
+			commits.forEach((c) => phase(c, t, Number(c.dataset.at), Number(c.dataset.at) + 1.2));
+			const first = span(t, 2.6, 4), second = span(t, 5, 6.5), third = span(t, 8, 12);
+			travel(branch, null, first);
+			travel(merge, null, second);
+			// dashed, so it fades in; the dot stops half way while the pipeline runs
+			request.style.opacity = t < 8 ? '0' : '';
+			travel(branch, t < 5 ? dot : null, first, false);
+			if (t >= 5 && t < 8) travel(merge, dot, second, false);
+			if (t >= 8) travel(request, dot, third < 0.25 ? third * 2 : third < 0.75 ? 0.5 : (third - 0.5) * 2, false);
+			phase(gate, t, 9, 11);
+		});
+	}
+</script>

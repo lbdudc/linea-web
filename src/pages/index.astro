@@ -20,7 +20,7 @@ const release = await latestRelease();
 	title="LINEA – Manage software variability"
 	description="Manage software variability: product lines, projects with metamodels and modular lines, on GitLab, GitHub or the built-in local host."
 >
-	<section class="hero on-brand">
+	<section class="hero">
 		<div class="wrap">
 			<div class="hero__in">
 				<h1>Build every variant of your software from one source.</h1>
@@ -39,11 +39,11 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<section class="sec sec--band" id="why">
+	<section class="sec" id="why">
 		<div class="wrap">
 			<div class="sec__head">
 				<h2>Fix a bug once, not once per customer.</h2>
-				<p>Press the button and compare copies of a project with one product line.</p>
+				<p>Scroll and compare copies of a project with one product line.</p>
 			</div>
 			<BugFix />
 		</div>
@@ -60,7 +60,7 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<section class="sec sec--band" id="how">
+	<section class="sec" id="how">
 		<div class="wrap">
 			<div class="sec__head">
 				<h2>How a product gets built.</h2>
@@ -72,7 +72,7 @@ const release = await latestRelease();
 				<li><h3>Select features per product</h3><p>Each product has its own selection and its own models.</p></li>
 				<li><h3>Generate and keep up to date</h3><p>Code goes to the product's repository, with a merge request when the line changes.</p></li>
 			</ol>
-			<div class="dgwrap" data-reveal><LineToProducts /></div>
+			<div class="dgwrap"><LineToProducts /></div>
 		</div>
 	</section>
 
@@ -82,7 +82,7 @@ const release = await latestRelease();
 				<h2>Your own changes survive every update.</h2>
 				<p>LINEA only writes to <code>bigbang</code>. Your product's <code>main</code> receives each new version through a merge request, so git combines generated code with your manual edits.</p>
 			</div>
-			<div class="dgwrap" data-reveal><GenerationFlow /></div>
+			<div class="dgwrap"><GenerationFlow /></div>
 			<ul class="points">
 				<li><span class="ico"><Icon name="branch" size={18} /></span><h3>A branch per generation</h3><p>Each run commits to <code>generation/X.Y.Z</code>, merges it into <code>bigbang</code> and tags the version.</p></li>
 				<li><span class="ico"><Icon name="merge" size={18} /></span><h3>Updates arrive as merge requests</h3><p>The <code>bigbang → main</code> request shows conflicts when your edits touch generated files.</p></li>
@@ -91,7 +91,7 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<section class="sec sec--band" id="types">
+	<section class="sec" id="types">
 		<div class="wrap">
 			<div class="sec__head">
 				<h2>Choose how you describe variability.</h2>
@@ -105,12 +105,12 @@ const release = await latestRelease();
 		<div class="wrap">
 			<div class="sec__head">
 				<h2>Add only what your team needs.</h2>
-				<p>Analysis, AI agents, a code editor and an MCP server are plugins. Switch them on from the web app, without restarting. <a href="/plugins/">Browse the catalog</a></p>
+				<p>AI agents, analysis, a code editor and an MCP server are plugins. Switch them on from the web app, without restarting. <a href="/plugins/">Browse the catalog</a></p>
 			</div>
 			<div class="plugweb">
 				<Tour demo="plugin-demo" grouped side shortcuts={[
-					{ view: 'analysis', icon: 'chart', label: 'Feature model analysis', why: 'Core and dead features, satisfiability and how many products your model allows.', url: '/lines/OnlineStore?tab=models' },
 					{ view: 'agents', icon: 'bot', label: 'AI agents', why: 'Four agents carry changes between a line and its products. A person decides in each issue.', url: '/agents' },
+					{ view: 'analysis', icon: 'chart', label: 'Feature model analysis', why: 'Core and dead features, satisfiability and how many products your model allows.', url: '/lines/OnlineStore?tab=models' },
 					{ view: 'code:result', icon: 'file', label: 'SPL code editor', why: 'Edit annotated code in the browser and try a derivation without creating a product.', url: '/lines/OnlineStore?tab=code' },
 					{ view: 'extra', icon: 'server', label: 'MCP server', why: 'Let Claude, Cursor or your own agent read and change a line.', url: '/mcp/<line id>' },
 				]}>
@@ -120,7 +120,7 @@ const release = await latestRelease();
 		</div>
 	</section>
 
-	<section class="sec on-brand" id="start">
+	<section class="sec" id="start">
 		<div class="wrap">
 			<div class="sec__head">
 				<h2>Run it on your machine.</h2>

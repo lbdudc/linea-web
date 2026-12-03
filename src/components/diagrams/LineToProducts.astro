@@ -210,7 +210,7 @@ const hl = (s: string) =>
 		)
 		.join('\n');
 ---
-<svg class="dg dg--pick" viewBox="0 0 1000 480" role="group" aria-label="A line made of five modules goes through LINEA, which generates three products. Select a module or a product for details.">
+<svg class="dg dg--pick" viewBox="0 0 1130 480" role="group" aria-label="A line made of five modules goes through LINEA with its metamodels and each product's feature selection. Three products come out, each with a merge request into main. Select a module or a product for details.">
 	<!-- line card -->
 	<g class="cb">
 		<rect class="nd" x="20" y="20" width="300" height="440" rx="18" filter="url(#f-shadow)" />
@@ -233,19 +233,46 @@ const hl = (s: string) =>
 		<circle class="ring r1" cx="500" cy="230" r="52" />
 		<circle class="ring r2" cx="500" cy="230" r="52" />
 		<circle cx="500" cy="230" r="46" fill="url(#g-core)" filter="url(#f-glow)" />
-		<g class="nd-ico" transform="translate(484 214)" style="color:#fff"><Icon name="cog" size={32} /></g>
+		<g class="nd-ico" transform="translate(484 214)" style="color:#fff"><g class="spin"><Icon name="cog" size={32} /></g></g>
 		<text x="500" y="306" text-anchor="middle" class="dg-title dg-title--s">LINEA</text>
 		<text x="500" y="326" text-anchor="middle" class="dg-sub">select features · generate</text>
 	</g>
 
-	<path class="dg-flow2" d="M322 230 H450" marker-end="url(#m-arr)" />
-	<circle class="dg-dot2" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M322 230 H450" /></circle>
-	<circle class="dg-dot2" r="5"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M322 230 H450" /></circle>
+	<path class="dg-flow2" data-tl="in" d="M322 230 H450" marker-end="url(#m-arr)" />
+	<circle class="dg-dot2 tl-dot" data-tl="in-dot" r="6" />
+
+	<!-- what each product chooses, and the languages its models are written in -->
+	<g class="cv" data-tl="selection">
+		<rect class="nd" x="406" y="20" width="188" height="108" rx="14" />
+		<text class="dg-title" x="422" y="46" style="font-size:15px!important">Feature selection</text>
+		{['Users', 'Maps', 'Reports'].map((f, i) => (
+			<g transform={`translate(422 ${62 + i * 21})`}>
+				<rect width="13" height="13" rx="3" style={i < 2 ? 'fill:var(--c)' : 'fill:none;stroke:var(--ln-faint)'} />
+				{i < 2 && <path class="dg-ok-tick" d="M3 6.5l2.5 2.5 4.5-5" />}
+				<text class="dg-sub" x="21" y="11">{f}</text>
+			</g>
+		))}
+	</g>
+	<path class="dg-flow2" data-tl="pick" d="M500 130 V176" marker-end="url(#m-arr)" />
+	<g class="cc" data-tl="meta">
+		<rect class="nd" x="406" y="374" width="188" height="86" rx="14" />
+		<text class="dg-title" x="422" y="400" style="font-size:15px!important">Metamodels</text>
+		{['datamodel', 'gismodel'].map((m, i) => (
+			<g class="dg-feat2"><rect x={420 + i * 84} y="416" width="78" height="26" rx="13" /><text x={459 + i * 84} y="433" text-anchor="middle">{m}</text></g>
+		))}
+	</g>
+	<path class="dg-flow2" data-tl="read" d="M500 372 V340" marker-end="url(#m-arr)" />
 
 	{products.map((p, i) => (
 		<g class={p.cls}>
-			<path class="dg-flow2 dg-flow2--c" d={flows[i]} marker-end="url(#m-arr)" />
-			<circle class="dg-dot2 dg-dot2--c" r="5"><animateMotion dur="3s" begin={`${i * 0.7}s`} repeatCount="indefinite" path={flows[i]} /></circle>
+			<path class="dg-flow2 dg-flow2--c" data-tl="mr" d={`M982 ${p.y + 60} H1016`} marker-end="url(#m-arr)" />
+			<g data-tl="request">
+				<rect class="nd" x="1018" y={p.y + 30} width="92" height="60" rx="12" />
+				<text x="1064" y={p.y + 55} text-anchor="middle" style="font-size:13px!important">MR → main</text>
+				<text class="dg-sub" x="1064" y={p.y + 74} text-anchor="middle">✓ pipeline</text>
+			</g>
+			<path class="dg-flow2 dg-flow2--c" data-tl="out" d={flows[i]} marker-end="url(#m-arr)" />
+			<circle class="dg-dot2 dg-dot2--c tl-dot" data-tl="out-dot" r="6" />
 			<g class="dg-prod pick" style={`--i:${i}`} data-pick={`p-${p.id}`} role="button" tabindex="0" aria-pressed="false" aria-label={`${p.name}, product`}>
 				<rect class="nd" x="700" y={p.y} width="280" height="120" rx="16" filter="url(#f-shadow)" />
 				<circle class="nd-badge" cx="736" cy={p.y + 36} r="17" />
@@ -330,6 +357,48 @@ const hl = (s: string) =>
 </dialog>
 
 <script>
+	import { phase, scrub, span, travel } from '../../scripts/motion/timeline';
+
+	// modules light up, flow into LINEA, then each product comes out
+	const diagram = document.querySelector<SVGSVGElement>('svg.dg--pick');
+	if (diagram) {
+		const all = <T extends SVGElement = SVGGElement>(s: string) => [...diagram.querySelectorAll<T>(s)];
+		const chips = all('.dg-chip2');
+		const hub = all('.dg-hub')[0];
+		const [into] = all<SVGPathElement>('[data-tl="in"]');
+		const [intoDot] = all('[data-tl="in-dot"]');
+		const outs = all<SVGPathElement>('[data-tl="out"]');
+		const dots = all('[data-tl="out-dot"]');
+		const prods = all('.dg-prod');
+		const [selection] = all('[data-tl="selection"]');
+		const [meta] = all('[data-tl="meta"]');
+		const [pick] = all<SVGPathElement>('[data-tl="pick"]');
+		const [read] = all<SVGPathElement>('[data-tl="read"]');
+		const mrs = all<SVGPathElement>('[data-tl="mr"]');
+		const requests = all('[data-tl="request"]');
+		// the four numbered steps above follow the drawing
+		const steps = [...document.querySelectorAll<HTMLElement>('#how .steps li')];
+		const starts = [0.4, 4.6, 6, 7.6, 15.4];
+		scrub(diagram, 15.8, (t) => {
+			chips.forEach((chip, i) => phase(chip, t, 0.4 + i * 0.8, 1.4 + i * 0.8));
+			steps.forEach((step, i) => phase(step, t, starts[i], starts[i + 1]));
+			travel(into, intoDot, span(t, 4.6, 6));
+			phase(meta, t, 4.6, 6);
+			travel(read, null, span(t, 5, 6));
+			phase(selection, t, 6, 7.4);
+			travel(pick, null, span(t, 6.4, 7.2));
+			phase(hub, t, 6, 8);
+			prods.forEach((prod, i) => {
+				const from = 7.6 + i * 1.8;
+				travel(outs[i], dots[i], span(t, from, from + 1.4));
+				phase(prod, t, from + 1.3, from + 2.6);
+				travel(mrs[i], null, span(t, from + 2.4, from + 3));
+				phase(requests[i], t, from + 2.9, from + 4);
+				prod.querySelectorAll<SVGGElement>('.dg-feat2').forEach((f, j) => { f.style.opacity = t > from + 1.7 + j * 0.35 ? '1' : '0'; });
+			});
+		});
+	}
+
 	const root = document.getElementById('line-detail') as HTMLDialogElement | null;
 	if (root) {
 		const svg = document.querySelector<SVGElement>('svg.dg--pick')!;

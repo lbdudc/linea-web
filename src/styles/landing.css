@@ -20,11 +20,8 @@ code,.mono{font-family:var(--ln-mono)}
 :root[data-theme='light'] .th-dark{display:none!important}
 :root[data-theme='light'] .th-light{display:block!important}
 
-/* ---------- brand ground: opens and closes the page, navy in both themes ---------- */
-.on-brand,:root[data-theme='light'] .on-brand{color-scheme:dark;--ln-ground:#0b0e27;--ln-card:#151a3d;--ln-raised:#202755;--ln-border:#333b70;--ln-text:#f8fafc;--ln-body:#d5daf0;--ln-muted:#a9b1d6;--ln-faint:#5a639a;--ln-primary:#7db4ff;--ln-ok:#34d399;--ln-highlight:rgba(125,180,255,.15);--t-kw:#c4a7ff;--t-str:#7ee0b5;--t-fn:#7cb8ff;--t-ty:#ffcf8a;--t-ann:#8b96c4;color:var(--ln-body);background-color:#1b1d52;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:48px 48px}
-
 /* ---------- header, buttons, footer ---------- */
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--ln-ground) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb,var(--ln-border) 60%,transparent)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--ln-ground) 96%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ln-border) 60%,transparent)}
 .top__in{display:flex;align-items:center;gap:32px;height:64px}
 .brand{display:inline-flex;align-items:center;gap:10px}
 .brand__mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#222261;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
@@ -95,7 +92,6 @@ label.uvl__row:hover{background:var(--ln-highlight)}
 
 /* ---------- sections ---------- */
 .sec{padding:104px 0}
-.sec--band{background:var(--ln-card);border-block:1px solid var(--ln-border)}
 .sec__head{display:grid;justify-items:center;gap:16px;margin-bottom:56px;text-align:center}
 .sec__head h2{max-width:30ch}
 .sec__head p{max-width:60ch;color:var(--ln-muted);font-size:1.125rem}
@@ -210,14 +206,12 @@ label.uvl__row:hover{background:var(--ln-highlight)}
 .dg-lane{fill:var(--c,var(--ln-text))!important;font-family:var(--ln-mono)!important;font-weight:500;font-size:15px!important}
 .dg-prod .nd-ico2{color:var(--c)}
 .dg-prod text{fill:var(--ln-text)!important}
-.js [data-reveal] .dg-chip2,.js [data-reveal] .dg-prod{opacity:0;transform:translateX(-10px);transition:opacity .6s ease calc(var(--i,0)*.1s + .15s),transform .6s ease calc(var(--i,0)*.1s + .15s)}
-.js [data-reveal].is-in .dg-chip2,.js [data-reveal].is-in .dg-prod{opacity:1;transform:none}
 
 /* ---------- clickable modules/products and their detail panel ---------- */
 .dg--pick .pick{cursor:pointer;outline:none}
 .dg--pick .pick:hover rect:first-of-type,.dg--pick .pick:focus-visible rect:first-of-type{stroke-width:2.5;filter:brightness(1.12)}
 .dg--pick .dg-chip2.pick:hover,.dg--pick .dg-prod.pick:hover{transform:translateX(3px)}
-.dg--pick .dg-chip2.pick,.dg--pick .dg-prod.pick{transition:transform .2s ease,filter .2s ease}
+.dg--pick .dg-chip2.pick,.dg--pick .dg-prod.pick{transition:transform .2s ease,filter .2s ease,opacity .5s ease}
 .dg--pick .is-picked rect:first-of-type{stroke:var(--c);stroke-width:3;fill:color-mix(in srgb,var(--c) 22%,var(--ln-card))}
 .dg--pick .dg-chip2.is-picked{transform:translateX(6px);filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--c) 55%,transparent))}
 .dg--pick .dg-prod.is-picked{filter:drop-shadow(0 8px 18px color-mix(in srgb,var(--c) 60%,transparent))}
@@ -365,7 +359,7 @@ label.uvl__row:hover{background:var(--ln-highlight)}
 @media (max-width:600px){.steps{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){
 	*{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-	.js [data-reveal] .dg-chip2,.js [data-reveal] .dg-prod{opacity:1;transform:none}
+	html:has(.hero){scroll-snap-type:none!important}
 	.dg-dot2,.dg-pulse2{display:none}
 }
 .mkt-hero .hero__lead{margin-top:20px}
@@ -375,3 +369,84 @@ label.uvl__row:hover{background:var(--ln-highlight)}
 .stack>*{grid-area:1/1;min-width:0;align-content:start}
 .stack>[hidden]{display:grid!important;visibility:hidden;pointer-events:none}
 .plugweb{--h:clamp(440px,calc(100svh - 230px),760px)}
+
+@keyframes paneIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.mcp.is-resting *{animation-play-state:paused!important}
+
+/* ---------- one look for the whole page: a shared ground (grid + glyph field) and one kind of surface ---------- */
+body{isolation:isolate}
+body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;--line:color-mix(in srgb,var(--ln-text) 5%,transparent);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px}
+.field{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.38}
+:root[data-theme='light'] .field{opacity:.22}
+
+.cfg,.bf,.dgwrap,.points li,.lt__tabs button,.lt__dia,.lt__uvl,.mcp__box{--surface:color-mix(in srgb,var(--ln-card) 86%,transparent);background-color:var(--surface);border-color:color-mix(in srgb,var(--ln-border) 80%,transparent)}
+.cfg,.bf,.dgwrap,.points li,.lt__tabs button,.lt__dia{border-radius:16px;box-shadow:0 24px 56px -36px rgba(0,0,0,.6)}
+.dgwrap{background-image:none}
+.lt__tabs button[aria-selected='true']{box-shadow:inset 0 0 0 1px var(--c)}
+
+/* ---------- one way to move: things rise as they arrive, whatever is working glows, dots travel the lines ---------- */
+.dgwrap,.lt__dia{position:relative}
+
+/* --in is set by scripts/motion/main.ts. Transforms and opacity only: heights never move */
+.motion .sec__head>*,.motion .steps li,.motion .points li,.motion .sec>.wrap>:not(.sec__head,.steps,.points,.sr-only){--k:clamp(0,calc(var(--in,1)*1.8 - var(--d,0)),1);opacity:var(--k);translate:0 calc((1 - var(--k))*24px)}
+.motion .sec__head>:nth-child(2),.motion .steps li:nth-child(2),.motion .points li:nth-child(2){--d:.2}
+.motion .steps li:nth-child(3),.motion .points li:nth-child(3),.motion .sec>.wrap>:not(.sec__head,.steps,.points,.sr-only){--d:.4}
+.motion .steps li:nth-child(4){--d:.6}
+
+.glow{background-image:radial-gradient(260px circle at var(--mx,-400px) var(--my,-400px),color-mix(in srgb,var(--c,var(--ln-primary)) 14%,transparent),transparent 70%)}
+
+/* diagram timelines */
+.motion svg [data-state]{transition:opacity .4s ease}
+.motion svg [data-state='idle']{opacity:.32}
+.motion svg [data-state='idle']:is(:root[data-theme='light'] *){opacity:.5}
+.motion svg [data-state='active']{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c,var(--ln-primary)) 80%,transparent))}
+.motion .dg-prod[data-state] .dg-feat2{transition:opacity .4s}
+.dg-hub .spin{transform-box:fill-box;transform-origin:center}
+.motion .dg-hub[data-state='active'] .spin{animation:spin 2s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.tl-dot{opacity:0;pointer-events:none}
+
+@media (min-width:961px) and (min-height:600px){
+/* the numbered steps light up with their part of the diagram; the track fills as each one finishes */
+.motion .steps li[data-state],.motion .points li[data-state]{filter:none}
+.motion .steps li::before,.motion .steps h3,.motion .steps p{transition:opacity .35s,scale .35s,box-shadow .35s,background-color .35s,color .35s}
+.motion .steps li::after{background:linear-gradient(var(--ln-button),var(--ln-button)) 0 0/0 100% no-repeat color-mix(in srgb,var(--ln-button) 22%,transparent);transition:background-size .6s ease}
+.motion .steps li[data-state='done']::after{background-size:100% 100%}
+.motion .steps li[data-state='idle']::before{background:var(--ln-raised);color:var(--ln-muted)}
+.motion .steps li[data-state='idle']>*{opacity:.4}
+.motion .steps li[data-state='active']::before{scale:1.15;box-shadow:0 0 0 6px var(--ln-ground),0 0 28px 8px color-mix(in srgb,var(--ln-primary) 70%,transparent)}
+.motion .steps li[data-state='active'] h3{color:var(--ln-primary)}
+
+/* the three points under the second diagram follow it the same way */
+.points li{transition:border-color .3s,box-shadow .3s}
+.motion .points li>*{transition:opacity .35s}
+.motion .points li[data-state='idle']>*{opacity:.4}
+.motion .points li[data-state='active']{border-color:var(--c);box-shadow:0 0 28px -4px color-mix(in srgb,var(--c) 65%,transparent)}
+}
+
+/* sections with a diagram stay put while the scroll plays it */
+@media (min-width:961px) and (min-height:600px){
+	.motion :is(#why,#how,#safe,#types){min-height:250svh;justify-content:flex-start}
+	.motion #why{min-height:200svh}
+	.motion :is(#why,#how,#safe,#types)>.wrap{position:sticky;top:var(--pin,64px)}
+}
+
+/* scrollbars: a thin rounded thumb in the page's colours, no track */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,#60a5fa 45%,transparent) transparent}
+/* where ::-webkit-scrollbar works, prefer it: the standard properties would switch it off */
+@supports selector(::-webkit-scrollbar){
+	*{scrollbar-width:auto;scrollbar-color:auto}
+	::-webkit-scrollbar{width:10px;height:10px}
+	::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+	::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:999px;background:linear-gradient(#6366f1,#22d3ee) padding-box}
+	::-webkit-scrollbar-thumb:hover{border-width:1px}
+}
+
+/* blurred SVG shadows are repainted with every step of a diagram: leave them out */
+.dg [filter]{filter:none}
+
+/* small screens: keep diagrams readable and let them scroll sideways */
+@media (max-width:760px){
+	.dgwrap,.lt__dia{overflow-x:auto;padding:12px}
+	.dgwrap .dg,.lt__dia .dg{min-width:640px}
+}
