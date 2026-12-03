@@ -26,10 +26,19 @@ const release = await latestRelease();
 			<div>
 				<h1>One product line. A product for every customer.</h1>
 				<p class="hero__lead">LINEA keeps all the code your software can have in a single repository, annotated by feature. Pick the features a customer needs and it generates their application in a repository of its own.</p>
-				<div class="hero__cta">
-					<a class="btn" href="#configurator">Try it right here <Icon name="arrow" size={18} /></a>
-					<a class="btn btn--ghost" href="#start">Install it</a>
+				<div class="ways">
+					<a class="way" href="#web">
+						<span class="ico"><Icon name="monitor" size={20} /></span>
+						<span><b>Use it on the web</b><small>Feature models, products and generations in your browser.</small></span>
+						<Icon name="arrow" size={18} />
+					</a>
+					<a class="way" href="#cli">
+						<span class="ico"><Icon name="terminal" size={20} /></span>
+						<span><b>Use it from the CLI</b><small>The same lines from your terminal, also offline. Try it here.</small></span>
+						<Icon name="arrow" size={18} />
+					</a>
 				</div>
+				<p class="ways__note">Same lines, same git repositories: switch between them whenever you like.</p>
 				<p class="hero__req"><Icon name="container" size={15} /> Needs only Docker · no account needed to try it</p>
 				<p class="hero__req" data-release={releaseApi}><Icon name="tag" size={15} /> <a href={release?.url ?? links.releases}>Latest release <b>{release?.tag}</b></a></p>
 			</div>
@@ -48,26 +57,28 @@ const release = await latestRelease();
 		</div>
 	</section>
 
+	<!-- in the app -->
+	<section class="sec sec--band" id="web">
+		<div class="wrap">
+			<div class="sec__head" data-reveal>
+				<p class="way-tag"><Icon name="monitor" size={15} /> On the web</p>
+				<h2>See it in the app.</h2>
+				<p>The same flow, in LINEA's own interface. The screenshots follow your light or dark theme.</p>
+			</div>
+			<Tour />
+		</div>
+	</section>
+
 	<!-- command line -->
 	<section class="sec sec--grid" id="cli">
 		<div class="wrap">
 			<div class="sec__head" data-reveal>
+				<p class="way-tag"><Icon name="terminal" size={15} /> From the CLI</p>
 				<h2>The same lines, from your terminal.</h2>
 				<p><code>linea</code> creates, checks and generates, offline or against your server. Try it below: click a suggestion or type.</p>
 			</div>
 			<div data-reveal><CliDemo /></div>
 			<p class="reqs" data-reveal><a href="/get-started/cli/">CLI in five minutes</a> · <a href="/guides/cli/">Everyday use</a> · <a href={links.npm.cli}>npm</a></p>
-		</div>
-	</section>
-
-	<!-- in the app -->
-	<section class="sec sec--band" id="tour-section">
-		<div class="wrap">
-			<div class="sec__head" data-reveal>
-				<h2>See it in the app.</h2>
-				<p>The same flow, in LINEA's own interface. The screenshots follow your light or dark theme.</p>
-			</div>
-			<Tour />
 		</div>
 	</section>
 
