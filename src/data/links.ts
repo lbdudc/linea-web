@@ -24,6 +24,7 @@ export const links = {
 	docker: {
 		server: `https://github.com/${org}/linea/pkgs/container/linea-server`,
 		client: `https://github.com/${org}/linea/pkgs/container/linea-client`,
+		runner: `https://github.com/${org}/linea/pkgs/container/linea-plugin-runner`,
 	},
 };
 
@@ -35,5 +36,13 @@ export const commands = {
 		'docker compose up -d',
 	],
 	cli: ['bunx @lbdudc/linea-cli'],
+	/** A session of the terminal client: [command, what it does]. */
+	cliSession: [
+		['linea login', 'the server and your git host'],
+		['linea get gis-apps', 'the line and its products, as git clones'],
+		['cd ~/linea/gis-apps && linea open', 'your editor, with the modules it uses'],
+		['linea check', 'do the modules and models fit?'],
+		['linea push -m "Add reports"', 'a branch and a merge request'],
+	],
 	source: ['git clone ' + gh('linea'), 'cd linea && npm install', 'npm run dev'],
 };
