@@ -1,11 +1,12 @@
 ---
 // An interactive copy of the `linea` window, in the browser: nothing runs, the answers are the ones the real CLI printed for the
-// same commands (offline mode, a workspace with one module). Colours are the CLI's own themes: `linea` (dark) and `linea-light`.
+// same commands (offline mode, a new workspace; src/data/cli-session.json). Colours are the CLI's own themes: `linea` (dark) and `linea-light`.
 // Used by the landing and by the CLI pages of the docs; it follows the page's light or dark theme.
 ---
 <div class="clid not-content" data-clidemo>
 	<div class="clid__bar">
-		<span class="clid__title">linea · ~/my</span>
+		<span class="clid__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+		<span class="clid__title">Terminal — linea — ~/my</span>
 		<span class="clid__sim">simulation</span>
 		<span class="clid__themes" role="group" aria-label="Terminal theme (the CLI's: config theme)">
 			{['linea', 'linea-light', 'ember', 'mono'].map((t) => <button type="button" data-swatch={t} title={`config theme ${t}`} aria-label={`Theme ${t}`} aria-pressed="false" />)}
@@ -36,80 +37,19 @@
 	<div class="clid__status"><span data-where>not in an SPL</span><span class="f">○ offline · this machine only</span></div>
 	</div>
 	</div>
+	<div class="clid__groups" role="group" aria-label="Kinds of command" data-groups></div>
 	<div class="clid__chips" data-chips aria-label="Suggested commands"></div>
 </div>
 
 <script>
-	type Entry = { why: string; out: string; to?: string };
+	import session from '../data/cli-session.json';
 
-	const HELP = `Commands:
-  Shortcuts        get · status · push · open · view · check · generate · cd
-  SPLs             spl list|new|show|delete|add|remove|update|graph|check|open|get|push|status
-  Products         product new|list|show|rename|delete|…
-  Feature model    fm show|analyze
-  Modules          module|metamodel list|show|new|delete|check|publish|graph|open|get
-  Account          login · logout · whoami · mode · config
-  More             doctor · init · registry · admin
-  Session          help · keys · clear · exit
-
-help <command> explains one · <command> --help too · Tab completes · ? lists the keys`;
-
-	// what is typed -> what the CLI answers
-	const COMMANDS: Record<string, Entry> = {
-		'module new auth': {
-			why: 'write a module',
-			out: `✓ Created module auth (v0.1.0) at ~/my/modules/auth.
-  Edit it (open auth), check it (check auth), see what it needs (module graph auth), use it from an SPL (spl add auth), publish it (module publish auth --to <group or owner>).`,
-		},
-		'check auth': { why: 'is the module sound?', out: `✓ module auth v0.1.0 checks out.\n  brings in 1 module(s) and 0 metamodel(s)` },
-		'spl new shop-line --kind modular --modules auth': {
-			why: 'a line made of that module',
-			to: 'shop-line',
-			out: `○ offline · this machine only
-✓ Created shop-line at ~/my/shop-line. Next: spl add <module>, product new <name>
-✓ auth added. The SPL now uses 1 module(s) and 2 metamodel(s); the lockfile is up to date.
-Offline: it is only on this machine. After \`mode server\` (and login), push uploads it to LINEA.`,
-		},
-		'cd shop-line': { why: 'move into the line', to: 'shop-line', out: '' },
-		check: { why: 'do the modules fit?', out: `✓ The modules fit together.\n  1 module(s), 2 metamodel(s); products need a model of: featuremodel, featureselection` },
-		'fm show': { why: 'the feature model', out: `features\n■ ShopLine\n└─ ● Auth` },
-		'spl graph': {
-			why: 'what it is made of, drawn',
-			out: `┌─────────────┐     ┌───────────────────────┐    ┌─────────────────┐
-│ ■ shop-line │──┬─▸│ ● auth v0.1.0 ^0.1.0  │ ┌─▸│ ○ common v1.1.0 │
-└─────────────┘  │  └───────────────────────┘ │  └─────────────────┘
-                 │                            │
-                 │  ┌───────────────────────┐ │
-                 └─▸│ ○ featuremodel v1.0.0 │─┘
-                    └───────────────────────┘`,
-		},
-		'product new shop': {
-			why: 'a product of the line',
-			out: `○ offline · this machine only
-✓ Created shop at ~/my/shop-line/shop. Starting models: .linea/models/featureselection.featureselection: edit them and check shop. Next: generate shop`,
-		},
-		'check shop': { why: 'does the product fit?', out: `✓ The models of shop are valid and fit its SPL.\n  Needs a model of: featureselection (has a model)` },
-		'generate shop': { why: 'derive its code', out: `✓ Generated shop (v0.0.1) into ~/my/shop-line/shop. Next: look at what changed, then push.` },
-		status: { why: 'what is waiting to be sent', out: `shop-line is only on this machine: it is not a git copy of anything yet. push uploads it to LINEA.` },
-		'view spl.json': {
-			why: 'a file, highlighted',
-			out: `{
-  "name": "shop-line",
-  "version": "1.0.0",
-  "kind": "modular",
-  "metamodels": {
-    "file:metamodels/featuremodel": "^1.0.0"
-  },
-  "modules": {
-    "file:modules/auth": "^0.1.0"
-  }
-}`,
-		},
-		'config server http://localhost:9000': { why: 'point at your LINEA', out: `✓ Server: http://localhost:9000. Signed out; mode is server. login [remote] to sign in.` },
-		help: { why: 'every command', out: HELP },
-	};
+	type Entry = { why: string; out: string; to?: string; inside?: boolean };
+	// what is typed -> what the CLI answered
+	const COMMANDS: Record<string, Entry> = session.commands;
+	const GROUPS: Record<string, string[]> = session.groups;
 	// commands that only make sense inside the line
-	const INSIDE = new Set(['check', 'fm show', 'spl graph', 'product new shop', 'check shop', 'generate shop', 'status', 'view spl.json']);
+	const INSIDE = new Set(Object.keys(COMMANDS).filter((c) => COMMANDS[c].inside));
 	const TOUR = ['module new auth', 'spl new shop-line --kind modular --modules auth', 'check', 'fm show', 'product new shop', 'check shop', 'generate shop', 'spl graph'];
 
 	const tone = (line: string) => (line.startsWith('✓') ? 'ok' : line.startsWith('✗') ? 'bad' : line.startsWith('!') ? 'warn' : /^(○|Offline)/.test(line) ? 'm' : '');
@@ -126,7 +66,8 @@ Offline: it is only on this machine. After \`mode server\` (and login), push upl
 		const menu = $('[data-menu]'), chips = $('[data-chips]'), where = $('[data-where]'), side = $('[data-side]');
 		const done = new Set<string>();
 		const history: string[] = [];
-		let inLine = false, at = 0, picked = 0;
+		let inLine = false, at = 0, picked = 0, group = 'Tour';
+		const groups = $('[data-groups]');
 
 		// the side panel of the window: what the workspace has, as far as the session has made it
 		const renderSide = () => {
@@ -135,11 +76,13 @@ Offline: it is only on this machine. After \`mode server\` (and login), push upl
 				...(names.length ? names.map(([n, on]) => el('div', on ? 'is-current' : 'warn', `${on ? '▸' : '●'} ${n}`)) : [el('div', 'f', '  none here yet')]),
 			];
 			const line = done.has('spl new shop-line --kind modular --modules auth');
+			const made = (cmd: string, name: string): [string, boolean][] => (done.has(cmd) ? [[name, false]] : []);
 			side.replaceChildren(
-				...group('SPLs', line ? [['shop-line', inLine]] : []),
+				...group('SPLs', [...(line ? [['shop-line', inLine] as [string, boolean]] : []), ...made('spl new blog --kind plain', 'blog'), ...made('spl new survey-kit --kind project', 'survey-kit')]),
 				...(inLine && done.has('product new shop') ? [el('div', 'warn', '  ● shop')] : []),
-				...group('Modules', done.has('module new auth') || line ? [['auth', false]] : []),
-				...group('Metamodels', [['common', false], ['featuremodel', false]]),
+				...(inLine && done.has('product new market') ? [el('div', 'warn', `  ● ${done.has('product rename market bazaar') ? 'bazaar' : 'market'}`)] : []),
+				...group('Modules', [...(done.has('module new auth') || line ? [['auth', false] as [string, boolean]] : []), ...made('module new maps', 'maps')]),
+				...group('Metamodels', [['common', false], ['featuremodel', false], ...made('metamodel new survey', 'survey')]),
 				el('div', 'f clid__legend', '● here only'),
 			);
 		};
@@ -151,13 +94,27 @@ Offline: it is only on this machine. After \`mode server\` (and login), push upl
 		};
 
 		const renderChips = () => {
-			const next = TOUR.find((c) => !done.has(c) && available().includes(c));
-			const rest = available().filter((c) => c !== next && !done.has(c));
-			const list = [...(next ? [next] : []), ...rest].slice(0, 4);
+			const can = available();
+			const next = TOUR.find((c) => !done.has(c) && can.includes(c));
+			let list: string[];
+			if (group === 'Tour') {
+				const fresh = [...(next ? [next] : []), ...can.filter((c) => c !== next && !done.has(c))];
+				// once everything has been tried, offer them again
+				list = (fresh.length ? fresh : can).slice(0, 4);
+			} else list = GROUPS[group].filter((c) => can.includes(c));
 			renderSide();
+			groups.replaceChildren(
+				...['Tour', ...Object.keys(GROUPS)].map((g) => {
+					const b = el('button', '', g);
+					b.type = 'button';
+					b.setAttribute('aria-pressed', String(g === group));
+					b.addEventListener('click', () => { group = g; renderChips(); });
+					return b;
+				}),
+			);
 			chips.replaceChildren(
-				...list.map((c) => {
-					const b = el('button', c === next ? 'clid__chip is-next' : 'clid__chip');
+				...(list.length ? list : ['spl new shop-line --kind modular --modules auth']).map((c) => {
+					const b = el('button', c === next && group === 'Tour' ? 'clid__chip is-next' : 'clid__chip');
 					b.type = 'button';
 					b.append(el('code', '', c), el('span', '', COMMANDS[c].why));
 					b.addEventListener('click', () => exec(c));
@@ -207,7 +164,7 @@ Offline: it is only on this machine. After \`mode server\` (and login), push upl
 			} else if (cmd === 'cd ..' || cmd === 'cd') {
 				inLine = false; where.textContent = 'not in an SPL'; where.className = '';
 			} else {
-				print(`· This page only replays a few commands. Pick one below, or install the CLI to run "${cmd}".`);
+				print(`· This page replays recorded answers. Pick one below, or install the CLI to run "${cmd}".`);
 			}
 			// show the command at the top of the screen when its answer is long
 			screen.scrollTop = Math.min(screen.scrollHeight, quote.offsetTop - 8);
@@ -215,7 +172,7 @@ Offline: it is only on this machine. After \`mode server\` (and login), push upl
 		};
 
 		const reset = () => {
-			log.replaceChildren(); done.clear(); inLine = false; input.value = '';
+			log.replaceChildren(); done.clear(); group = 'Tour'; inLine = false; input.value = '';
 			where.textContent = 'not in an SPL'; where.className = '';
 			screen.scrollTop = 0;
 			renderMenu(); renderChips();
@@ -280,7 +237,7 @@ Offline: it is only on this machine. After \`mode server\` (and login), push upl
 	.clid__themes [data-swatch='ember'] { background: linear-gradient(135deg, #1c1c1c 50%, #d97757 50%); }
 	.clid__themes [data-swatch='mono'] { background: linear-gradient(135deg, #161616 50%, #ffffff 50%); }
 	.clid__themes [aria-pressed='true'] { outline: 2px solid var(--t-brand); outline-offset: 1px; }
-	.clid__body { display: grid; grid-template-columns: 190px minmax(0, 1fr); }
+	.clid__body { display: grid; grid-template-columns: 230px minmax(0, 1fr); }
 	.clid__side { border-right: 1px solid var(--t-border); padding: 14px 12px; white-space: pre; overflow: hidden; display: flex; flex-direction: column; }
 	.clid .clid__side > div { margin: 0; }
 	.clid__side .is-current { color: var(--t-brand); background: var(--t-quote); font-weight: 600; }
@@ -296,7 +253,9 @@ Offline: it is only on this machine. After \`mode server\` (and login), push upl
 	.clid__brand { color: var(--t-brand); }
 	.clid__bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--t-bar); border-bottom: 1px solid var(--t-border); }
 	.clid__dots { display: inline-flex; gap: 6px; }
-	.clid__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--t-border); }
+	.clid__dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+	.clid__dots i:nth-child(2) { background: #febc2e; }
+	.clid__dots i:nth-child(3) { background: #28c840; }
 	.clid__title { color: var(--t-muted); }
 	.clid__bar > .clid__themes { margin-left: 0; }
 	.clid__sim { color: var(--t-faint); font-size: 0.72rem; margin-right: auto; }
@@ -320,7 +279,10 @@ Offline: it is only on this machine. After \`mode server\` (and login), push upl
 	.clid__prompt input { flex: 1; min-width: 0; font: inherit; color: var(--t-fg); background: transparent; border: 0; outline: 0; margin: 0; padding: 0; }
 	.clid__prompt input::placeholder { color: var(--t-faint); }
 	.clid__status { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; padding: 4px 14px; color: var(--t-faint); font-size: 0.75rem; }
-	.clid__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--t-border); background: var(--t-bar); min-height: 52px; }
+	.clid__groups { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 12px 0; border-top: 1px solid var(--t-border); background: var(--t-bar); }
+	.clid__groups button { font: inherit; font-size: 0.74rem; padding: 2px 10px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--t-muted); cursor: pointer; }
+	.clid__groups [aria-pressed='true'] { border-color: var(--t-brand); color: var(--t-fg); }
+	.clid__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px 10px; background: var(--t-bar); min-height: 52px; }
 	.clid__chip { display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; font: inherit; font-size: 0.76rem; text-align: left; background: var(--t-bg); color: var(--t-fg); border: 1px solid var(--t-border); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
 	.clid__chip code { overflow-wrap: anywhere; }
 	.clid__chip:hover, .clid__chip.is-next { border-color: var(--t-brand); }

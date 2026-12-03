@@ -1,0 +1,212 @@
+---
+import Icon from './Icon.astro';
+// One bug, six customers: copied and pasted into every clone, or fixed once in the line. Both start together.
+const customers = ['North', 'South', 'Coastal', 'East', 'West', 'Central'];
+const steps = ['Copy', 'Paste', 'Test', 'Push'];
+---
+<div class="bf" data-bugfix data-customers={customers.join(',')}>
+	<div class="bf__bar">
+		<p>The same bug reaches six customers.</p>
+		<button type="button" class="btn" data-run>Fix the bug</button>
+	</div>
+
+	<div class="bf__side">
+		<div class="bf__title">
+			<h3>A copy per customer</h3>
+			<p class="bf__count"><b data-manual>0</b> steps by hand</p>
+		</div>
+		<div class="bf__stage">
+			<div class="bf__dev" data-dev aria-hidden="true">
+				<span class="bf__who"><Icon name="user" size={16} /></span>
+				<span class="bf__clip" data-clip>fix</span>
+			</div>
+			<ul class="bf__row">
+				{customers.map((c) => (
+					<li class="is-bug" data-repo>
+						<b>{c}</b>
+						<span class="bf__code" aria-hidden="true"><i></i><i class="line"></i><i></i></span>
+						<span class="bf__test" aria-hidden="true"><i></i></span>
+						<small>has the bug</small>
+					</li>
+				))}
+			</ul>
+		</div>
+		<div class="bf__how">
+			<ol data-steps>{steps.map((s) => <li>{s}</li>)}</ol>
+			<p data-say aria-live="polite">Someone has to paste the fix into every copy.</p>
+		</div>
+	</div>
+
+	<div class="bf__side bf__side--line">
+		<div class="bf__title">
+			<h3>One product line</h3>
+			<p class="bf__count"><b data-edits>0</b> edit by hand</p>
+		</div>
+		<div class="bf__source is-bug" data-source>
+			<b>The line</b>
+			<span class="bf__code" aria-hidden="true"><i></i><i class="line"></i><i></i></span>
+		</div>
+		<ul class="bf__row bf__row--tree">
+			{customers.map((c) => (
+				<li class="is-bug" data-product>
+					<b>{c}</b>
+					<span class="bf__code" aria-hidden="true"><i></i><i class="line"></i><i></i></span>
+					<span class="bf__test" aria-hidden="true"><i></i></span>
+					<small>has the bug</small>
+				</li>
+			))}
+		</ul>
+	</div>
+</div>
+
+<script>
+	const root = document.querySelector<HTMLElement>('[data-bugfix]');
+	if (root) {
+		const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+		const all = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+		const names = root.dataset.customers!.split(',');
+		const repos = all('[data-repo]'), products = all('[data-product]'), source = $('[data-source]');
+		const button = $('[data-run]'), dev = $('[data-dev]'), clip = $('[data-clip]');
+		const state = (el: HTMLElement, cls: string, text?: string) => {
+			el.classList.remove('is-bug', 'is-copy', 'is-paste', 'is-test', 'is-push', 'is-warn', 'is-gen', 'is-ok');
+			el.classList.add(...cls.split(' '));
+			const small = el.querySelector('small');
+			if (text && small) small.textContent = text;
+		};
+		const step = (i: number) => all('[data-steps] li').forEach((li, j) => { li.className = j < i ? 'is-done' : j === i ? 'is-now' : ''; });
+		// the developer walks to a node
+		const walk = (el: HTMLElement) => { dev.style.transform = `translateX(${el.offsetLeft + el.offsetWidth / 2 - dev.offsetWidth / 2}px)`; };
+		let run = 0;
+		button.addEventListener('click', async () => {
+			const mine = ++run;
+			button.textContent = 'Replay';
+			const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const wait = (ms: number) => new Promise<boolean>((ok) => setTimeout(() => ok(mine === run), still ? 0 : ms));
+			[...repos, ...products].forEach((e) => state(e, 'is-bug', 'has the bug'));
+			state(source, 'is-bug');
+			$('[data-manual]').textContent = $('[data-edits]').textContent = '0';
+			step(-1);
+			dev.classList.add('is-on');
+			dev.classList.remove('has-clip');
+			walk(repos[0]);
+
+			// the line: one edit, then every product is generated
+			(async () => {
+				if (!(await wait(1200))) return;
+				state(source, 'is-ok');
+				$('[data-edits]').textContent = '1';
+				if (!(await wait(1200))) return;
+				products.forEach((p) => state(p, 'is-gen', 'generating'));
+				if (!(await wait(2000))) return;
+				products.forEach((p) => state(p, 'is-ok', 'merge request'));
+			})();
+
+			let manual = 0;
+			const did = () => { $('[data-manual]').textContent = String(++manual); };
+			const say = (text: string) => { $('[data-say]').textContent = text; };
+			for (const [i, repo] of repos.entries()) {
+				const name = names[i];
+				walk(repo);
+				if (!(await wait(700))) return;
+
+				step(0); did(); state(repo, 'is-bug is-copy', 'copying');
+				clip.textContent = 'fix';
+				dev.classList.add('has-clip');
+				say(`Copy the fix and take it to ${name}.`);
+				if (!(await wait(1000))) return;
+
+				step(1); did();
+				dev.classList.remove('has-clip');
+				if (name === 'East') {
+					state(repo, 'is-warn', 'conflict!');
+					say('East changed that code, so the paste does not fit.');
+					if (!(await wait(2200))) return;
+					did();
+					say('Someone has to merge it by hand.');
+					if (!(await wait(2000))) return;
+				}
+				state(repo, 'is-paste', 'pasting');
+				if (name !== 'East') say(`Paste it into ${name}'s code.`);
+				if (!(await wait(1000))) return;
+
+				step(2); did(); state(repo, 'is-test', 'testing');
+				say(`Wait for ${name}'s tests.`);
+				if (!(await wait(1100))) return;
+
+				step(3); did(); state(repo, 'is-push', 'pushing');
+				say(`Push ${name}.`);
+				if (!(await wait(700))) return;
+				state(repo, 'is-ok', 'fixed');
+			}
+			step(4);
+			dev.classList.remove('is-on');
+			say(`Done after ${manual} steps by hand. The next bug starts all over again.`);
+		});
+	}
+</script>
+
+<style>
+	.bf { border: 1px solid var(--ln-border); border-radius: 16px; background: var(--ln-ground); overflow: hidden; }
+	.bf__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--ln-border); color: var(--ln-text); }
+	.bf__side { padding: 18px 24px; }
+	.bf__side--line { border-top: 1px solid var(--ln-border); background: color-mix(in srgb, var(--ln-button) 9%, transparent); }
+	.bf__title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+	.bf__count { color: var(--ln-muted); font-size: 0.95rem; }
+	.bf__count b { color: var(--ln-text); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+	.bf__stage { position: relative; padding-top: 44px; }
+	.bf__row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+	.bf__row li, .bf__source { --s: #ef4444; display: grid; justify-items: center; gap: 6px; padding: 10px 10px 8px; border: 2px solid color-mix(in srgb, var(--s) 60%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--s) 11%, var(--ln-card)); transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s; }
+	.bf__row b, .bf__source b { color: var(--ln-text); font-weight: 600; font-size: 0.95rem; }
+	.bf__row small { color: var(--ln-muted); font-size: 0.78rem; }
+	.bf__row .is-copy, .bf__row .is-paste, .bf__row .is-test, .bf__row .is-push, .bf__row .is-gen { --s: #60a5fa; box-shadow: 0 0 0 3px color-mix(in srgb, var(--s) 35%, transparent); }
+	.bf__row .is-copy { --s: #ef4444; }
+	.bf__row .is-warn { --s: #f59e0b; box-shadow: 0 0 0 3px color-mix(in srgb, var(--s) 35%, transparent); animation: bf-shake 0.4s ease 3; }
+	.bf__row .is-ok, .bf__source.is-ok { --s: #34d399; }
+	/* a tiny file: three lines of code, the middle one is the bug or its fix */
+	.bf__code { display: grid; gap: 4px; width: 100%; padding: 7px; border-radius: 6px; background: var(--ln-ground); }
+	.bf__code i { height: 5px; width: 70%; border-radius: 3px; background: var(--ln-faint); }
+	.bf__code i:last-child { width: 45%; }
+	.bf__code .line { width: 100%; background: var(--s); transform-origin: left; }
+	.is-paste .line, .is-gen .line { background: #34d399; animation: bf-paste 0.7s ease both; }
+	.is-warn .line { height: 12px; background: repeating-linear-gradient(135deg, #f59e0b 0 5px, #ef4444 5px 10px); }
+	.is-test .line, .is-push .line { background: #34d399; }
+	.bf__test { width: 100%; height: 4px; border-radius: 2px; overflow: hidden; }
+	.bf__test i { display: block; height: 100%; width: 0; background: #60a5fa; }
+	.is-test .bf__test i, .is-gen .bf__test i { animation: bf-fill 1.1s linear forwards; }
+	.is-gen .bf__test i { animation-duration: 2s; }
+	.is-push small::before { content: '↑ '; display: inline-block; animation: bf-up 0.7s ease infinite; }
+	/* the developer, with what is on the clipboard */
+	.bf__dev { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 6px; opacity: 0; transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s; pointer-events: none; }
+	.bf__dev.is-on { opacity: 1; }
+	.bf__who { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ln-button); color: #fff; }
+	.bf__clip { position: absolute; left: 40px; padding: 2px 10px; border-radius: 6px; background: #34d399; color: #06101f; font: 600 0.75rem var(--ln-mono); opacity: 0; transform: translateY(0); transition: opacity 0.25s, transform 0.45s; }
+	/* it appears on copy and drops into the file on paste */
+	.has-clip .bf__clip { opacity: 1; }
+	.bf__dev:not(.has-clip) .bf__clip { transform: translate(-30px, 56px) scale(0.6); }
+	@keyframes bf-paste { from { transform: scaleX(0); } }
+	@keyframes bf-fill { to { width: 100%; } }
+	@keyframes bf-up { 50% { transform: translateY(-3px); } }
+	@keyframes bf-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+	.bf__how { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 14px; }
+	.bf__how ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+	.bf__how li { padding: 4px 12px; border-radius: 6px; border: 1px solid var(--ln-faint); background: var(--ln-card); font-size: 0.76rem; color: var(--ln-muted); }
+	.bf__how li.is-now { border-color: var(--ln-primary); background: var(--ln-highlight); color: var(--ln-text); }
+	.bf__how li.is-done { border-color: color-mix(in srgb, #34d399 60%, transparent); color: var(--ln-text); }
+	.bf__how p { color: var(--ln-text); font-size: 1.05rem; font-weight: 500; }
+	.bf__source { position: relative; width: 190px; margin: 0 auto 36px; padding: 8px 16px; }
+	.bf__source::after { content: ''; position: absolute; top: calc(100% + 2px); left: 50%; width: 2px; height: 17px; background: var(--ln-button); }
+	.bf__row--tree { position: relative; }
+	.bf__row--tree li { position: relative; }
+	.bf__row--tree li::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; width: 2px; height: 16px; background: var(--ln-button); }
+	.bf__row--tree::before { content: ''; position: absolute; top: -18px; left: calc((100% - 80px) / 12); right: calc((100% - 80px) / 12); height: 2px; background: var(--ln-button); }
+	@media (prefers-reduced-motion: reduce) { .bf__row li, .bf__row li *, .bf__dev, .bf__clip { animation: none !important; transition: none !important; } .is-test .bf__test i { width: 100%; } }
+	@media (max-width: 800px) {
+		.bf__side { padding: 16px; }
+		.bf__row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+		.bf__how ol { flex-wrap: wrap; }
+		.bf__source { margin-bottom: 14px; }
+		.bf__source::after, .bf__row--tree::before, .bf__row--tree li::before { display: none; }
+		.bf__stage { padding-top: 0; }
+		.bf__dev { display: none; }
+	}
+</style>

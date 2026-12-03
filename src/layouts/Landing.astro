@@ -40,12 +40,9 @@ const { title, description } = Astro.props;
 					<span class="brand__name">LINEA</span>
 				</a>
 				<nav class="top__nav" aria-label="Main">
-					<a href="/#configurator">Configurator</a>
-					<a href="/#web">Web app</a>
-					<a href="/#cli">CLI</a>
-					<a href="/#flow">How it works</a>
-					<a href="/#start">Start</a>
-					<a href="/#ecosystem">Ecosystem</a>
+					<a href="/#use">Web and CLI</a>
+					<a href="/#how">How it works</a>
+					<a href="/#types">Line types</a>
 					<a href="/plugins/">Plugins</a>
 					<a href="/introduction/">Docs</a>
 				</nav>
@@ -76,15 +73,43 @@ const { title, description } = Astro.props;
 			</div>
 		</footer>
 		<script>
-			document.querySelectorAll('[data-stagger]').forEach((c) => {
-				[...c.children].forEach((el, i) => {
-					el.setAttribute('data-reveal', '');
-					(el as HTMLElement).style.setProperty('--d', i * 0.12 + 's');
-				});
-			});
+			// full-screen sections: when one is taller than the screen, scale its content down to fit (never below 60%)
+			const big = matchMedia('(min-width: 961px) and (min-height: 600px)');
+			const sections = [...document.querySelectorAll<HTMLElement>('main > section.hero, main > section.sec')];
+			const fit = () => {
+				for (const s of sections) {
+					const wrap = s.querySelector<HTMLElement>(':scope > .wrap')!;
+					wrap.style.removeProperty('--fit');
+					wrap.style.removeProperty('width');
+					if (!big.matches) continue;
+					const css = getComputedStyle(s);
+					const room = innerHeight - 64 - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - 2;
+					let k = 1;
+					const width = wrap.getBoundingClientRect().width;
+					// the content reflows as it shrinks, so measure again a few times
+					for (let i = 0; i < 4; i++) {
+						const h = wrap.getBoundingClientRect().height;
+						if (h <= room) break;
+						k = Math.max(0.6, k * (room / h));
+						wrap.style.setProperty('--fit', k.toFixed(3));
+						// zoom narrows the box too: widen it so the section keeps the full width
+						wrap.style.width = `${width / k}px`;
+					}
+				}
+			};
+			let frame = 0;
+			const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); };
+			addEventListener('resize', later);
+			addEventListener('load', later);
+			// tabs change heights
+			document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) later(); });
+			document.fonts.ready.then(later);
+			later();
+		</script>
+		<script>
 			const io = new IntersectionObserver(
 				(entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }),
-				{ threshold: 0.15, rootMargin: '0px 0px -6% 0px' },
+				{ threshold: 0.15 },
 			);
 			document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 		</script>

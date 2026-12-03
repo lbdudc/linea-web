@@ -265,7 +265,8 @@ const hl = (s: string) =>
 
 <p class="ld__hint"><span class="pin pin--static"><span class="pin__n">+</span></span> Click a module or a product to see what is inside.</p>
 
-<div class="ld" id="line-detail">
+<dialog class="ld" id="line-detail" aria-label="Details">
+	<form method="dialog" class="ld__close"><button class="btn btn--ghost btn--sm">Close</button></form>
 	{modules.map((m, i) => (
 		<section class:list={['ld__pane', m.cls]} id={`ld-m-${m.id}`} hidden={i !== 0}>
 			<header class="ld__head">
@@ -326,10 +327,10 @@ const hl = (s: string) =>
 			<p class="ld__why"><Icon name="check" size={16} />{p.because}</p>
 		</section>
 	))}
-</div>
+</dialog>
 
 <script>
-	const root = document.getElementById('line-detail');
+	const root = document.getElementById('line-detail') as HTMLDialogElement | null;
 	if (root) {
 		const svg = document.querySelector<SVGElement>('svg.dg--pick')!;
 		const picks = [...svg.querySelectorAll<SVGGElement>('[data-pick]')];
@@ -343,11 +344,12 @@ const hl = (s: string) =>
 			panes.forEach((p) => { p.hidden = p.id !== `ld-${id}`; });
 		};
 		picks.forEach((p) => {
-			p.addEventListener('click', () => show(p.dataset.pick!));
+			p.addEventListener('click', () => { show(p.dataset.pick!); root.showModal(); root.scrollTop = 0; });
 			p.addEventListener('keydown', (e) => {
-				if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(p.dataset.pick!); }
+				if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(p.dataset.pick!); root.showModal(); root.scrollTop = 0; }
 			});
 		});
-		show('m-main-component');
+		// a click on the backdrop closes it
+		root.addEventListener('click', (e) => { if (e.target === root) root.close(); });
 	}
 </script>

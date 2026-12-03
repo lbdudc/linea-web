@@ -17,11 +17,12 @@ if (!base) {
 const needsPrefix = (v) => v.startsWith('/') && !v.startsWith('//') && v !== base && !v.startsWith(base + '/');
 const prefix = (v) => base + v; // '/' becomes '/linea-web/'
 
+// app-demo is a captured copy of the app: its links are routes of that app, read by its own script
 const walk = async (dir) =>
 	(await Promise.all((await readdir(dir, { withFileTypes: true })).map((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])))).flat();
 
 let files = 0, links = 0;
-for (const file of (await walk('dist')).filter((f) => f.endsWith('.html'))) {
+for (const file of (await walk('dist')).filter((f) => f.endsWith('.html') && !f.startsWith('dist/app-demo/'))) {
 	const html = await readFile(file, 'utf8');
 	const out = html
 		// <a href>, <link href>, <img src>, <script src>, <form action>

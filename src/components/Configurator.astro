@@ -20,7 +20,6 @@ const features = [
 	{ id: 'Payments', hint: 'Requires Account' },
 	{ id: 'Reports', hint: 'Sales by period' },
 ];
-const icons: Record<string,string> = { Account: 'user', Maps: 'pin', Payments: 'card', Reports: 'chart' };
 const initial = new Set(['Account', 'Maps']);
 
 // Tiny build-time highlighter for the sample (comments, strings, keywords, calls, types).
@@ -35,13 +34,12 @@ const hl = (line: string) =>
 			: fn ? `<i class="t-fn">${fn}</i>`
 			: `<i class="t-ty">${ty}</i>`,
 	);
-import Icon from './Icon.astro';
 ---
 <div class="cfg" id="cfg">
-	<div class="cfg__side">
-	<slot />
-	<fieldset class="cfg__features cfg__uvl">
-		<legend>Feature model · NorthClient (UVL)</legend>
+	<fieldset class="cfg__features">
+		<legend class="cfg__legend">Feature model of NorthClient, in UVL</legend>
+		<div class="cfg__bar" aria-hidden="true"><span>model.uvl</span><span>features</span></div>
+		<div class="cfg__tree">
 		<div class="uvl__row" style="--d:0"><span class="t-kw">features</span></div>
 		<div class="uvl__row" style="--d:1"><span class="t-ty">NorthClient</span></div>
 		<div class="uvl__row" style="--d:2"><span class="t-kw">mandatory</span></div>
@@ -56,8 +54,8 @@ import Icon from './Icon.astro';
 		))}
 		<div class="uvl__row" style="--d:0"><span class="t-kw">constraints</span></div>
 		<div class="uvl__row" style="--d:1"><span class="t-ty">Payments</span> <span class="t-kw">=&gt;</span> <span class="t-ty">Account</span></div>
+		</div>
 	</fieldset>
-	</div>
 
 	<div class="cfg__panel" role="group" aria-label="The line's annotated source">
 		<div class="cfg__bar"><span>src/main.js</span><span>line source</span></div>
