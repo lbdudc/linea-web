@@ -55,6 +55,12 @@ export default defineConfig({
 			lastUpdated: true,
 			// short inline code in table cells must not break mid-word (`splalm-mongo`, `local`); long values may wrap
 			head: [
+				// the docs start dark too, until the reader picks a theme
+				{
+					tag: 'script',
+					content:
+						"try{if(localStorage.getItem('starlight-theme')===null){localStorage.setItem('starlight-theme','dark');document.documentElement.dataset.theme='dark'}}catch(e){}",
+				},
 				{
 					tag: 'script',
 					content:

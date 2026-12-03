@@ -17,7 +17,9 @@ const { title, description } = Astro.props;
 		<script is:inline>
 			try {
 				var t = localStorage.getItem('starlight-theme');
-				if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+				// dark unless the visitor chose otherwise ('' is the docs' "auto": follow the system)
+				if (t === null) t = 'dark';
+				else if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 				document.documentElement.dataset.theme = t;
 				document.documentElement.classList.add('js');
 				if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

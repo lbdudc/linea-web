@@ -117,6 +117,7 @@ uniform float gain;
 uniform float glow;
 uniform vec3 cobalt;
 uniform vec2 pixels;
+uniform float paper;
 
 const vec3 ground = vec3(0.0);
 
@@ -184,5 +185,8 @@ void main() {
   float edge = 1.0 - smoothstep(0.34, 1.28, length(from));
 
   vec3 colour = ground + halo * edge + ink * tone * mix(0.62, 1.0, edge);
-  result = vec4(colour, clamp(max(colour.r, max(colour.g, colour.b)), 0.0, 1.0));
+  float strength = clamp(max(colour.r, max(colour.g, colour.b)), 0.0, 1.0);
+  // on a light page the bright glyphs would vanish: draw them as ink, same hues
+  vec3 inked = mix(vec3(0.27, 0.24, 0.86), vec3(0.0, 0.52, 0.72), clamp((colour.g - colour.r) * 1.6, 0.0, 1.0));
+  result = vec4(mix(colour, inked * strength, paper), strength);
 }`;

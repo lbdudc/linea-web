@@ -19,6 +19,10 @@ export function mountField(): ((dt: number, time: number) => void) | null {
 	document.body.prepend(canvas);
 	field.gain = 0.9;
 	field.glow = 0.35;
+	const root = document.documentElement;
+	const theme = () => { field.paper = root.dataset.theme === 'light' ? 1 : 0; };
+	new MutationObserver(theme).observe(root, { attributeFilter: ['data-theme'] });
+	theme();
 
 	let width = 0, height = 0, lost = false, slow = 0;
 	const resize = () => {
