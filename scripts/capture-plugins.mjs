@@ -41,7 +41,7 @@ const answer = (path) =>
 	: {};
 
 const browser = await chromium.launch({ channel: 'chrome' });
-const context = await browser.newContext({ viewport: { width: 1760, height: 720 }, colorScheme: 'dark' });
+const context = await browser.newContext({ viewport: { width: 1387, height: 640 }, colorScheme: 'dark' });
 await context.addInitScript(() => localStorage.setItem('linea.locale', 'en'));
 const page = await context.newPage();
 await page.route('**/api/plugins/agents-plugin/api/**', (r) => r.fulfill({ json: answer(new URL(r.request().url()).pathname) }));
@@ -54,9 +54,32 @@ const lines = await page.evaluate(async () => (await fetch('/api/lines/enrolled'
 const line = (Array.isArray(lines) ? lines : lines.items ?? lines.data).find((l) => l.name === LINE);
 
 const views = [], sheets = new Set();
+// only what the plugin draws: its element fills the page, LINEA around it is hidden (dialogs stay)
+const SELECTORS = { analysis: '.fm-analysis-panel', code: '[data-test="spl-code-editor"]', agents: '.agents-shell' };
+const isolate = (selector) => page.evaluate((selector) => {
+	const target = document.querySelector(selector);
+	const keep = (el) => el.matches('.p-dialog-mask, [role=dialog], style, script') || el.querySelector(':scope > [role=dialog]');
+	const change = (el, css) => { el.dataset.was = el.getAttribute('style') ?? ''; el.style.cssText += css; };
+	change(target, ';position:fixed;inset:0;width:100vw;max-width:none;height:100vh;max-height:none;margin:0;z-index:500;overflow:auto;background:var(--p-content-background)');
+	for (let n = target; n && n !== document.body; n = n.parentElement) {
+		// (a transform or a containment above would hold the fixed element inside it)
+		if (n !== target) change(n, ';transform:none;contain:none;filter:none;container-type:normal');
+		for (const sib of n.parentElement.children) if (sib !== n && !keep(sib)) change(sib, ';display:none');
+	}
+	dispatchEvent(new Event('resize'));
+}, selector);
+const restore = () => page.evaluate(() => {
+	for (const el of document.querySelectorAll('[data-was]')) { el.setAttribute('style', el.dataset.was); delete el.dataset.was; }
+	dispatchEvent(new Event('resize'));
+});
 const take = async (key) => {
 	await page.mouse.move(0, 0);
+	await isolate(SELECTORS[key.split(':')[0]]);
+	await page.waitForTimeout(1500);
+	if (process.env.PEEK) await page.screenshot({ path: `${process.env.PEEK}/${key.replace(/[: ]/g, '-')}.png` });
 	const html = await snapshot(page);
+	await restore();
+	await page.waitForTimeout(700);
 	views.push({ key, html });
 	for (const t of await stylesNow(page)) sheets.add(t);
 	console.log(key, html.length);
@@ -87,9 +110,11 @@ if (await text('Derivation').count()) await press(page.locator('button:has-text(
 await take('code');
 await press(page.getByRole('button', { name: 'Result' }), 2000);
 await press(page.getByRole('button', { name: /Configuration/ }));
-await take('code:configuration');
 const dialog = page.getByRole('dialog');
-for (const f of ['Account', 'Maps']) await press(dialog.getByText(f, { exact: true }), 500);
+// the saved selection is toggled, so 'Save' is live when captured
+for (const f of ['Account', 'Maps', 'Payments']) await press(dialog.getByText(f, { exact: true }), 500);
+await take('code:configuration');
+await press(dialog.getByText('Payments', { exact: true }), 500);
 await dialog.getByRole('button', { name: /Save configuration/ }).click().catch(() => {});
 await page.waitForTimeout(1500);
 if (await dialog.count()) await press(dialog.getByText('Close', { exact: true }), 500);
@@ -114,7 +139,7 @@ await writeDemo({
 			analysis: analysisLinks, 'analysis:Features': analysisLinks, 'analysis:Relations': analysisLinks,
 			code: { Result: 'code:result', Configuration: 'code:configuration', Models: 'analysis' },
 			'code:result': { Result: 'code', Configuration: 'code:configuration', Models: 'analysis' },
-			'code:configuration': { Close: 'code', 'Save configuration': 'code:result' },
+			'code:configuration': { Close: 'code:result', 'Discard and close': 'code:result', 'Save configuration': 'code:result' },
 			...Object.fromEntries(['agents', ...Object.values(agentLinks)].map((k) => [k, agentLinks])),
 		},
 	},

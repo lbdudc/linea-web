@@ -29,7 +29,8 @@ document.addEventListener('click', (e) => {
 	if (el) {
 		const href = el.getAttribute('href');
 		if (href && ROUTES[href] && show(ROUTES[href])) return;
-		const label = el.textContent.replace(/[\d·]+$/g, '').replace(/\s+/g, ' ').trim();
+		// (an icon button goes by its aria-label)
+		const label = el.textContent.replace(/[\d·]+$/g, '').replace(/\s+/g, ' ').trim() || el.getAttribute('aria-label') || '';
 		// places a capture script says this view leads to, by the label clicked
 		const link = Object.entries({ ...LINKS['*'], ...LINKS[current] }).find(([text]) => label === text || label.startsWith(`${text} `));
 		if (link && show(link[1])) return;
