@@ -1,0 +1,48 @@
+---
+// AI agents talk to LINEA through the MCP server: requests go right, answers come back.
+import Icon from '../Icon.astro';
+const clients = ['Claude', 'Cursor', 'Your own agent'];
+const tools = ['Read the feature model', 'Edit it', 'Work with products', 'Generate'];
+const does = ['Feature models', 'Products', 'Generation', 'Git repositories'];
+---
+<div class="mcp" role="img" aria-label="AI agents connect to the LINEA MCP server, which works on LINEA with the permissions of the person who connects">
+	<ul class="mcp__col">
+		{clients.map((c) => <li class="mcp__box"><Icon name="bot" size={16} />{c}</li>)}
+	</ul>
+	<div class="mcp__wire" aria-hidden="true"><span>MCP</span><i></i><i class="back"></i></div>
+	<div class="mcp__box mcp__box--server">
+		<Icon name="server" size={22} />
+		<b>LINEA MCP server</b>
+		<code>/mcp/&lt;line id&gt;</code>
+		<ul>{tools.map((t) => <li>{t}</li>)}</ul>
+	</div>
+	<div class="mcp__wire" aria-hidden="true"><span>your token</span><i></i><i class="back"></i></div>
+	<div class="mcp__box mcp__box--linea">
+		<Icon name="plug" size={22} />
+		<b>LINEA</b>
+		<ul>{does.map((t) => <li>{t}</li>)}</ul>
+	</div>
+</div>
+
+<style>
+	.mcp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 0.7fr) minmax(0, 1.2fr) minmax(70px, 0.7fr) minmax(0, 1fr); align-items: center; padding: 24px; height: 100%; align-content: center; }
+	.mcp ul { list-style: none; margin: 0; padding: 0; }
+	.mcp li { margin: 0; }
+	.mcp__col { display: grid; gap: 14px; }
+	.mcp__box { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border: 1px solid var(--ln-border); border-radius: 12px; background: var(--ln-ground); color: var(--ln-text); font-size: 0.92rem; }
+	.mcp__box--server, .mcp__box--linea { flex-direction: column; text-align: center; padding: 20px 14px; }
+	.mcp__box--server { border: 2px solid var(--ln-primary); }
+	.mcp__box b { font-size: 1.05rem; }
+	.mcp__box code { font-size: 0.78rem; color: var(--ln-muted); background: none; }
+	.mcp__box ul { display: grid; gap: 6px; width: 100%; margin-top: 6px; }
+	.mcp__box ul li { padding: 4px 8px; border-radius: 6px; background: var(--ln-card); font-size: 0.82rem; color: var(--ln-body); }
+	.mcp__wire { position: relative; height: 40px; text-align: center; }
+	.mcp__wire::before, .mcp__wire::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; background: var(--ln-primary); opacity: 0.45; }
+	.mcp__wire::after { top: calc(50% + 12px); }
+	.mcp__wire span { position: absolute; left: 0; right: 0; top: -6px; font-size: 0.74rem; color: var(--ln-muted); }
+	.mcp__wire i { position: absolute; top: calc(50% - 3px); left: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ln-primary); animation: mcp-go 2.4s linear infinite; }
+	.mcp__wire i.back { top: calc(50% + 9px); background: #34d399; animation-direction: reverse; animation-delay: 1.2s; }
+	@keyframes mcp-go { from { left: 4px; } to { left: calc(100% - 12px); } }
+	@media (prefers-reduced-motion: reduce) { .mcp__wire i { animation: none; } }
+	@media (max-width: 700px) { .mcp { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; } .mcp__wire { height: 28px; } .mcp__wire::before, .mcp__wire::after, .mcp__wire i { display: none; } }
+</style>

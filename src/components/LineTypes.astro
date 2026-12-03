@@ -44,6 +44,7 @@ const types = [
 		))}
 	</div>
 
+	<div class="stack">
 	{types.map((t, i) => (
 		<div class="lt__pane" role="tabpanel" id={`lt-pane-${t.id}`} aria-labelledby={`lt-tab-${t.id}`} hidden={i !== 0}>
 			<div class="lt__text">
@@ -214,6 +215,7 @@ const types = [
 			</div>
 		</div>
 	))}
+	</div>
 </div>
 
 <script>

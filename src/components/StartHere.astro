@@ -43,6 +43,7 @@ const paths = [
 	<div class="start__tabs" role="tablist" aria-label="Ways to start">
 		{paths.map((p, i) => <button type="button" role="tab" id={`start-tab-${p.id}`} aria-controls={`start-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{p.label}</button>)}
 	</div>
+	<div class="stack">
 	{paths.map((p, i) => (
 		<div class="start__panel" role="tabpanel" id={`start-${p.id}`} aria-labelledby={`start-tab-${p.id}`} hidden={i !== 0}>
 			<p>{p.text}</p>
@@ -57,6 +58,7 @@ const paths = [
 			<p>{p.then} <a href={p.href}>Full steps →</a></p>
 		</div>
 	))}
+	</div>
 </div>
 
 <script>
@@ -94,7 +96,7 @@ const paths = [
 	.start__tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px; }
 	.start__tabs button { font: inherit; font-size: 0.92rem; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--ln-border); background: transparent; color: var(--ln-body); cursor: pointer; }
 	.start__tabs button[aria-selected='true'] { background: var(--ln-button); border-color: var(--ln-button); color: var(--ln-button-text); }
-	.start__panel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+	.start__panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 	.start__panel p { color: var(--ln-body); }
 	.start__panel a { color: var(--ln-primary); white-space: nowrap; }
 	.term-win { min-width: 0; text-align: left; border: 1px solid #334155; border-radius: 12px; overflow: hidden; background: #0b1120; box-shadow: 0 32px 64px -32px rgba(0, 0, 0, 0.7); }

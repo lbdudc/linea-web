@@ -7,7 +7,7 @@ import UseTabs from '../components/UseTabs.astro';
 import Tour from '../components/Tour.astro';
 import LineTypes from '../components/LineTypes.astro';
 import CliDemo from '../components/CliDemo.astro';
-import PluginShowcase from '../components/PluginShowcase.astro';
+import McpDiagram from '../components/diagrams/McpDiagram.astro';
 import StartHere from '../components/StartHere.astro';
 import LineToProducts from '../components/diagrams/LineToProducts.astro';
 import GenerationFlow from '../components/diagrams/GenerationFlow.astro';
@@ -107,7 +107,16 @@ const release = await latestRelease();
 				<h2>Add only what your team needs.</h2>
 				<p>Analysis, AI agents, a code editor and an MCP server are plugins. Switch them on from the web app, without restarting. <a href="/plugins/">Browse the catalog</a></p>
 			</div>
-			<PluginShowcase />
+			<div class="plugweb">
+				<Tour demo="plugin-demo" grouped shortcuts={[
+					{ view: 'analysis', label: 'Feature analysis', why: 'is the model healthy?', url: '/lines/OnlineStore?tab=models' },
+					{ view: 'agents', label: 'AI agents', why: 'work on your issues', url: '/agents' },
+					{ view: 'code', label: 'Code editor', why: 'annotate and try', url: '/lines/OnlineStore?tab=code' },
+					{ view: 'extra', label: 'MCP server', why: 'connect your AI tools', url: '/mcp/<line id>' },
+				]}>
+					<McpDiagram slot="extra" />
+				</Tour>
+			</div>
 		</div>
 	</section>
 
