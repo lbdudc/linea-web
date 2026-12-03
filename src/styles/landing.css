@@ -369,3 +369,4 @@ label.uvl__row:hover{background:var(--ln-highlight)}
 	.dg-dot2,.dg-pulse2{display:none}
 }
 .mkt-hero .hero__lead{margin-top:20px}
+.sec__head p a{color:var(--ln-primary);text-decoration:underline;text-underline-offset:3px}
