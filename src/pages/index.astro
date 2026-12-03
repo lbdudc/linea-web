@@ -7,6 +7,7 @@ import UseTabs from '../components/UseTabs.astro';
 import Tour from '../components/Tour.astro';
 import LineTypes from '../components/LineTypes.astro';
 import CliDemo from '../components/CliDemo.astro';
+import PluginShowcase from '../components/PluginShowcase.astro';
 import StartHere from '../components/StartHere.astro';
 import LineToProducts from '../components/diagrams/LineToProducts.astro';
 import GenerationFlow from '../components/diagrams/GenerationFlow.astro';
@@ -97,6 +98,16 @@ const release = await latestRelease();
 				<p>Three kinds of project, from writing everything yourself to composing modules. All generate products the same way.</p>
 			</div>
 			<LineTypes />
+		</div>
+	</section>
+
+	<section class="sec" id="plugins">
+		<div class="wrap">
+			<div class="sec__head">
+				<h2>Add only what your team needs.</h2>
+				<p>Analysis, AI agents, a code editor and an MCP server are plugins. Switch them on from the web app, without restarting. <a href="/plugins/">Browse the catalog</a></p>
+			</div>
+			<PluginShowcase />
 		</div>
 	</section>
 

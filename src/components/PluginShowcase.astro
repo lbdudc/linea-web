@@ -1,0 +1,97 @@
+---
+// The plugins of the catalog on the landing: pick one, see it. Those without a screenshot get a small sketch of what they do.
+import Icon from './Icon.astro';
+import Shot from './Shot.astro';
+import { plugins } from '../data/plugins';
+
+const sketches: Record<string, [who: string, text: string][]> = {
+	'agents-plugin': [
+		['LINEA', 'The sync of north has a conflict in src/main.js.'],
+		['Agent', 'Your change and the line’s change can both stay. Here is the merged file.'],
+		['You', 'Review it, then open the merge request.'],
+	],
+	'mcp-plugin': [
+		['You', 'Which features does my line have?'],
+		['AI client', 'Reads the feature model through the MCP server.'],
+		['AI client', 'Catalog, Account, Maps, Payments and Reports. Payments requires Account.'],
+	],
+};
+---
+<div class="plugs" data-plugs>
+	<div class="plugs__list" role="tablist" aria-label="Plugins" aria-orientation="vertical">
+		{plugins.map((p, i) => (
+			<button type="button" role="tab" id={`plug-tab-${p.id}`} aria-controls={`plug-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+				<span class="plugs__ico"><Icon name={p.icon} size={18} /></span>
+				<span><b>{p.name}</b><small>{p.summary}</small></span>
+			</button>
+		))}
+	</div>
+	<div class="plugs__stage">
+		{plugins.map((p, i) => (
+			<div class="plugs__panel" role="tabpanel" id={`plug-${p.id}`} aria-labelledby={`plug-tab-${p.id}`} hidden={i !== 0}>
+				<div class="plugs__view">
+					{p.shot ? (
+						<Shot name={p.shot.name} alt={p.shot.alt} ratio="1470/802" sizes="(min-width: 961px) 860px, 100vw" />
+					) : (
+						<div class="plugs__sketch">
+							<span class="plugs__note">Example</span>
+							{(sketches[p.id] ?? []).map(([who, text]) => <p class:list={{ 'is-you': who === 'You' }}><b>{who}</b>{text}</p>)}
+						</div>
+					)}
+				</div>
+				<ul>{p.features.map((f) => <li><Icon name="check" size={14} />{f}</li>)}</ul>
+				<p class="plugs__more"><a href={`/plugins/#${p.id}`}>More about {p.name}</a></p>
+			</div>
+		))}
+	</div>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-plugs]')) {
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+		const show = (t: HTMLButtonElement) => {
+			for (const x of tabs) {
+				const on = x === t;
+				x.setAttribute('aria-selected', String(on));
+				x.tabIndex = on ? 0 : -1;
+				document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+			}
+		};
+		tabs.forEach((t, i) => {
+			t.addEventListener('click', () => show(t));
+			t.addEventListener('keydown', (e) => {
+				const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+				if (!d) return;
+				e.preventDefault();
+				const next = tabs[(i + d + tabs.length) % tabs.length];
+				show(next);
+				next.focus();
+			});
+		});
+	}
+</script>
+
+<style>
+	.plugs { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: start; }
+	.plugs__list { display: grid; gap: 8px; }
+	.plugs__list button { display: flex; gap: 12px; align-items: flex-start; width: 100%; font: inherit; text-align: left; padding: 14px; border-radius: 12px; border: 1px solid var(--ln-border); background: var(--ln-card); color: var(--ln-body); cursor: pointer; }
+	.plugs__list button[aria-selected='true'] { border-color: var(--ln-primary); box-shadow: 0 0 0 1px var(--ln-primary); }
+	.plugs__list b { display: block; color: var(--ln-text); font-weight: 600; }
+	.plugs__list small { display: block; font-size: 0.86rem; line-height: 1.45; color: var(--ln-muted); }
+	.plugs__ico { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--ln-button); color: #fff; }
+	.plugs__panel:not([hidden]) { display: grid; gap: 14px; }
+	/* every view takes the same room, so nothing moves between plugins */
+	.plugs__view { aspect-ratio: 1470 / 802; width: 100%; max-height: calc(100svh - 360px); min-height: 220px; margin-inline: auto; display: grid; overflow: hidden; border: 1px solid var(--ln-border); border-radius: 12px; background: var(--ln-card); }
+	.plugs__view :global(.shot) { margin: 0; border: 0; height: 100%; min-height: 0; }
+	.plugs__view :global(img) { width: 100%; height: 100%; object-fit: contain; }
+	.plugs__sketch { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px 32px; position: relative; }
+	.plugs__sketch p { margin: 0; max-width: 80%; padding: 12px 16px; border-radius: 12px; background: var(--ln-ground); border: 1px solid var(--ln-border); color: var(--ln-body); }
+	.plugs__sketch p.is-you { align-self: flex-end; border-color: var(--ln-primary); }
+	.plugs__sketch b { display: block; font-size: 0.8rem; color: var(--ln-primary); }
+	.plugs__note { position: absolute; top: 10px; right: 14px; font-size: 0.78rem; color: var(--ln-muted); }
+	.plugs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center; }
+	.plugs li { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ln-body); font-size: 0.92rem; }
+	.plugs__more { text-align: center; margin: 0; }
+	.plugs__more a { color: var(--ln-primary); }
+	@media (max-width: 960px) { .plugs { grid-template-columns: minmax(0, 1fr); } .plugs__sketch p { max-width: 100%; } .plugs__view { aspect-ratio: auto; max-height: none; } }
+</style>
